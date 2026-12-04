@@ -1,8 +1,8 @@
 # product
 
-Anouk Beispiel. *Musterwerke der Demo-Literatur*. Demo-Verlag, 2026.
+Anouk Beispiel. *Musterwerke der Demo-Literatur*. Demo-Verlag, 2026
 
-Erika Zweitautorin. *Demoband der Neuzeit*. Demo-Verlag, 2025.
+Erika Zweitautorin. *Demoband der Neuzeit*. Demo-Verlag, 2025
 
 # Überblick
 

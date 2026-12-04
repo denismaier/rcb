@@ -132,13 +132,15 @@
 
 % Rezensions-Angabe: nur wenn die Angabe vom article-title abweicht
 % (Annotation @specific-use="display"/"-further" in _product-display.xsl,
-% documentvar product-display abweichende Inhalte gemergt). Identische/
-% abgeleitete Angabe -> leerer Documentvar -> kein Block (self-gating).
+% documentvar product-display: abweichende Inhalte gemergt; produkt-
+% Absaetze werden im Manuskript OHNE Schlusse-Punkt getippt, der
+% Schluss-Punkt kommt hier). Identische/abgeleitete Angabe -> leerer
+% Documentvar -> kein Block (self-gating).
 \startsetups placeproduct
 	\doifnot{\documentvariable{product-display}} {}
 	  {\blank[small]
 	   {\setupinterlinespace\switchtobodyfont[9pt]
-	    \labeltext{rezvon}\space\documentvariable{product-display}}\par}
+	    \labeltext{rezvon}\space\documentvariable{product-display}.}\par}
 \stopsetups
 
 % Autoren platzieren

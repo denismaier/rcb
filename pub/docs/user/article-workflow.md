@@ -154,8 +154,11 @@ bewusst als Rezensionsüberschrift.
 
 Regeln im Kurzdurchgang:
 
-- Angabe-Format: „Autor. *Werk-Titel*. Verlag, Jahr." — kein ISBN, kein
-  Preis, keine Seitenzahl (auch nicht im `<product>`).
+- Angabe-Format: „Autor. *Werk-Titel*. Verlag, Jahr" — kein ISBN, kein
+  Preis, keine Seitenzahl (auch nicht im `<product>`). **product-Absätze
+  ohne Schlusse-Punkt tippen** — die Block-Interpunktion (`; ` zwischen
+  Angaben, Schluss-Punkt am Ende) setzt der Renderer; der `title:`
+  behält als eigenständige Zeile seinen Schlusse-Punkt.
 - Pflegeregel: `title:` und optionaler `product`-Heading gemeinsam
   ändern — der Anzeige-Block erscheint, sobald sie abweichen (gewolltes
   Verhalten für explizite Angabe).

@@ -165,6 +165,10 @@
           </xsl:if>
           <xsl:apply-templates/>
         </xsl:for-each>
+        <!-- Schluss-Punkt: produkt-Absaetze werden ohne Schlusse-Punkt
+             getippt; die Interpunktion des Blocks (Separatoren + Punkt)
+             setzt der Renderer (Konvention, siehe article-workflow). -->
+        <xsl:text>.</xsl:text>
       </p>
     </xsl:if>
         <!-- Damit kann man die Auswahl einschränken -->
