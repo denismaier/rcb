@@ -192,6 +192,24 @@ kein Blocker, eventuell später. Siehe `docs/history.md` (Phase 25).
 geprüft sind. `@orientation` (Default `portrait`) wird nicht
 mit-normalisiert.
 
+### Tabellen-Gestaltung — Levers aus der CISS-Runde 💡
+
+Feinsettings/Boote an `xml:table` bzw. `xml:table:tbody:tr:td`
+(`jats.tex`) — bewusst nicht umgesetzt (JUDAICA-Transfer-Runde 12/2026,
+„nur nach Bedarf"; Basis ist der Patch-README der CISS-Umsetzung). Kandidaten
+bei Bedarf:
+
+- Feinsettings: `offset` (Zellpolster), `spaceinbetween`, `distance`,
+  `rulethickness` (booktabs-Blöcke), Spaltenbreiten,
+  `split=repeat` (Header-Wdh. bei Split), `frame=off`/
+  `top/bottomframe` (booktabs-Nur-Linien-Look).
+- Mechanik aus CISS (alle konditional): td/@align → `\xmlmapvalue{tdalign}`;
+  colspan via `nc=` (leere Expansion vermeiden); Zellkanten aus
+  Styles (`border-bottom` → `bottomframe=`) via `\xmlmapvalue{tdstyle}`;
+  `colgroupalign` (rtl/ltr) ist Original-Mechanismus.
+- booktabs-Setup als vorbereitete Alternative zu `table-teststyle`
+  vorhanden; für große Tabellen `location={split,here}` statt `{top}`.
+
 ### MD-Body-Filter (Byline automatisch raus) 💡
 
 Backlog aus `pub/docs/user/article-workflow.md` Schritt 2: es gibt (noch)

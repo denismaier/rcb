@@ -181,7 +181,9 @@
 		{\feature[-]{f:oldstylenumbers}\goto{\documentvariable{doi}}[url(\documentvariable{doi})]
 		}
 		\par
-		\symbol[cc][cc] \symbol[cc][by] -- {\sc cc by} 4.0
+		% Lizenzzeile: CC-Logos aus xlink:href des <license>, geparst in
+		% userdata.licenseccline (jats.tex); Fallback = alte cc-by-4.0-Zeile
+		\ctxlua{userdata.licenseccline("\documentvariable{license}")}
 	\stopalignment
 	\blank[small]
 	\hrule

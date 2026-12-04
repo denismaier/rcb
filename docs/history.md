@@ -631,6 +631,38 @@ Pagella+Indent, dhr Heros+Blockabsätze, beide grün.
 
 ---
 
+## 2026-12 — JUDAICA-Transfer (A1)
+
+### 2026-12-04: A1 — dynamische CC-Lizenzzeile (Port aus der CISS-Runde)
+**Decision:** Die Hartkode-Zeile „cc by 4.0" im Titelblock
+(`journalinfostitle`) wird durch eine dynamische Lizenzzeile ersetzt:
+`jats.tex` extrahiert `permissions/license/@xlink:href` als Documentvar
+`license` (neues Setup `xml:article-meta:license:href`), der Lua-Helper
+`userdata.licenseccline` baut aus der CC-URL die Logosequenz + Kürzel +
+Version (z. B. „Ⓒ Ⓘ Ⓝ — CC BY-NC 4.0"), `_layout_doc_flow.tex` ruft sie
+für die Zeile auf. Fallback (kein href/kein CC-URL-Pattern): die alte
+Hartkode-Zeile — Alt-Artikel visuell unverändert.
+**Rationale:** Patch stammt aus der CISS-Umsetzung und wird an die
+Basis-Templates zurückübertragen (Liefer-Artefakte der JUDAICA-Runde
+`A1-lizenzzeile.patch` + README bleiben ungetrackt). `jats.tex`/
+`_layout_doc_flow.tex` sind nicht geschattet → Basis ist der einzige
+Eingriffsort; alle heutigen Artikel sind by/4.0 → regressionsfrei.
+Tabellen-Hebel aus derselben Runde bewusst nicht umgesetzt → Backlog
+„Tabellen-Gestaltung" in `docs/plans/roadmap.md`.
+**Changes:** `pub/_assets/context/jats.tex` (license-Documentvar,
+`userdata.licenseccline`-Lua-Block, `xml:article-meta:license:href`-Setup);
+`pub/_assets/context/_layout_doc_flow.tex:184` (Zeile ersetzt);
+`docs/plans/roadmap.md` (Backlog-Eintrag). Verifikation: Builds
+`jndf-2026-18-kalczewiak` (Produktion) und `jds-2026-001-mustermann`
+(Demo, Demoverlag-Fonts) grün, Lizenzzeile visuell identisch
+(„Ⓒ Ⓐ — CC BY 4.0"); by-nc-href-Test im `.build`-XML →
+„Ⓒ Ⓘ Ⓝ — CC BY-NC 4.0"; fehlender href → Fallback-Zeile; beide
+`99-xml-final`-Dateien vor/nach byte-identisch (md5-gate, Rebuild-Rand:
+jds `.build` per clean_build + rebuild exakt reproduziert). Kein
+XML-/Schema-Änderung.
+
+---
+
 ## Abgeschlossene Phasen (Übersicht)
 
 Kern- und Pipeline-Phasen, die in die obigen Entscheidungen mündeten:

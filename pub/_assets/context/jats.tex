@@ -401,6 +401,9 @@
 		issue-title=\xmlfilter{#1}{/issue-title/command(xml:article-meta:issue-title)},
 		doi=\xmlfilter{#1}{/article-id[@pub-id-type='doi']/command(xml:article-meta:doi)},
 		elocation-id=\xmlfilter{#1}{/elocation-id/command(xml:article-meta:elocation-id)},
+		% Lizenz: der href von <license>, nicht der license-p-Text (Zeile rendert
+		% CC-Logosequenz aus dem href, s. userdata.licenseccline)
+		license=\xmlfilter{#1}{/permissions/license/command(xml:article-meta:license:href)},
 		title=\xmlfilter{#1}{/title-group/article-title/command(xml:article-meta:title-group:article-title)},
 		subtitle=\xmlfilter{#1}{/title-group/subtitle/command(xml:article-meta:title-group:subtitle)},
 		author={\AuthorList},
@@ -413,6 +416,30 @@
    \xmlflush{#1}
 \stopxmlsetups
 
+% Lizenzzeile: aus dem xlink:href von <license> wird die CC-Logosequenz
+% plus Kuerzelzeile + Version gebaut (z.B.
+% https://creativecommons.org/licenses/by-nc/4.0/ -> \symbol[cc][cc]
+% \symbol[cc][by] \symbol[cc][nc] -- {\sc cc by-nc} 4.0). Fallback (kein
+% href/kein CC-URL-Pattern): alte Hartkode-Zeile cc by 4.0. Achtung: die
+% CC-Symbole brauchen \usesymbols[cc] (in _layout_doc_fonts gesetzt).
+\startluacode
+userdata.licenseccline = function(href)
+    local slug, version = string.match(tostring(href),
+        '^https?://creativecommons%.org/licenses/([%w%-]+)/([%d%.]+)')
+    if not slug then
+        context("\\symbol[cc][cc]\\space\\symbol[cc][by]\\space--\\space" ..
+                "{\\sc cc by}\\space4.0")
+        return
+    end
+    local syms = {}
+    for tok in string.gmatch(slug, '%w+') do
+        syms[#syms + 1] = string.format("\\symbol[cc][%s]\\space", tok)
+    end
+    context("\\symbol[cc][cc]\\space%s--\\space{\\sc cc %s}\\space%s",
+        table.concat(syms), slug, version or '4.0')
+end
+\stopluacode
+
 \startxmlsetups xml:article-meta:abstract
 	\xmlflush{#1}
 \stopxmlsetups
@@ -423,6 +450,11 @@
 
 \startxmlsetups xml:article-meta:pubdate:year
 	\xmlflush{#1}
+\stopxmlsetups
+
+% Lizenz: href des <license> (Attribut mit Namespace-Prefix wie bei xml:lang)
+\startxmlsetups xml:article-meta:license:href
+	\xmlatt{#1}{xlink:href}
 \stopxmlsetups
 
 %Volume, Issue, Issue-Tite

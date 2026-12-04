@@ -35,6 +35,15 @@ stays at 0.2.0).
   grotesk+block paragraphs. jds therefore moves from Cardo to
   Pagella; the production baseline (Cardo/Myriad + script fallbacks)
   stays with JNDF.
+- **Changed (pipeline):** The CC license line in the PDF title block is
+  no longer hardcoded "cc by 4.0". `jats.tex` now extracts
+  `permissions/license/@xlink:href` (document variable `license`) and a
+  Lua helper builds the CC logo sequence from the URL (e.g. the CC logos
+  for by-nc followed by "CC BY-NC 4.0"); missing or non-CC hrefs fall
+  back to the old hardcoded line. Ported from the CISS round (the A1
+  patch delivered to JUDAICA). Output for all current CC-BY articles is
+  visually identical; verified on production and demo builds with
+  byte-identical final XMLs.
 
 ## 0.2.0 — 2026-09-10
 
