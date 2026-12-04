@@ -886,6 +886,13 @@ file xml_publish[:out] => [xml_publish[:in]] do |t|
   content = File.read(t.source)
   content.gsub!(/<\?context\s+.*?\?>/, '')
   content.gsub!(/^\s*\n/, "")
+  # Whitespace-stabiles Datenelement: <product> (Inline-Wrapper = Zitat-
+  # String) im Exchange-Artifact auf eine Zeile normalisieren (Whitespace-
+  # Runs -> ein Space). Intermediates/Final bleiben umgebrochen (lesbar);
+  # alle Renderer sind whitespace-tolerant, aber Data-Consumer ausserhalb
+  # (OJS-Import o.ä.) sollen keine internen Zeilenumbrueche sehen.
+  # Siehe docs/history.md 2026-12 (Rezensionsmodell).
+  content.gsub!(/<product\b.*?<\/product>/m) { |m| m.gsub(/\s+/, ' ') }
   File.write(t.name, content)
 
   puts "[xml_publish] #{File.basename(t.name)}"

@@ -690,7 +690,15 @@ Demo: „2026.; Erika" hässlich — **Interpunktions-Konvention**:
 product-Absätze ohne Schlusse-Punkt tippen, Renderer setzt `; ` +
 Schluss-Punkt am Block-Ende (title behält seinen Punkt als
 eigenständige Zeile); implementiert in placeproduct (Suffix `.`)
-+ jats2html (Text-Knoten nach dem Join), dhr-Demo entsprechend.
++ jats2html (Text-Knoten nach dem Join), dhr-Demo entsprechend. Der
+Serializer-Umbruch in Mixed-Content (Saxon, ~80 Spalten;
+suppress-indentation kontrolliert nur die Einrückung, nicht den Wrap)
+ließ `<product>` mehrzeilig — funktional harmlos (alle Renderer
+whitespace-tolerant), aber als Datenelement am Exchange-Punkt
+normalisierbar: `xml_publish` glättet internes Whitespace von
+`<product>…</product>` → ein Space, Publish-Artifact einzeilig;
+Intermediate/Final bleiben umgebrochen. jndf re-run: byte-identisch
+(inert), jds/dhr-Publish-Dateien einzeilig (Marker-Attribute intakt).
 
 ### 2026-12-04: A1 — dynamische CC-Lizenzzeile (Port aus der CISS-Runde)
 **Decision:** Die Hartkode-Zeile „cc by 4.0" im Titelblock
