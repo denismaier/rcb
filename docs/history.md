@@ -697,7 +697,13 @@ ließ `<product>` mehrzeilig — funktional harmlos (alle Renderer
 whitespace-tolerant), aber als Datenelement am Exchange-Punkt
 normalisierbar: `xml_publish` glättet internes Whitespace von
 `<product>…</product>` → ein Space, Publish-Artifact einzeilig;
-Intermediate/Final bleiben umgebrochen. jndf re-run: byte-identisch
+Intermediate/Final bleiben umgebrochen. Invariante dahinter (geklärt
+2026-12): konforme Serialisierung bricht Text nur an EXISTIERENDEM
+Whitespace (Run wird zum Umbruch), nie an Elementgrenzen — „…</italic>.
+…"-Grenzen kleben daher durch alle Stufen; Grenze-Umbrüche wären nur
+per boundary-umbrechenden Tools (z. B. `xmllint --format`) machbar, die
+JATS-Artefakte deshalb niemals pretty-printen. jndf re-run:
+byte-identisch
 (inert), jds/dhr-Publish-Dateien einzeilig (Marker-Attribute intakt).
 
 ### 2026-12-04: A1 — dynamische CC-Lizenzzeile (Port aus der CISS-Runde)
