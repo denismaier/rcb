@@ -158,16 +158,17 @@ Source-Format-Dispatcher als Registry-Prototyp (Phase 17).
 
 ## Nebeneinträge (keine eigene Phase)
 
-### Produktion 2027: Rezensionsmodell umstellen (`product_from_title`) 📝
+### Produktion 2027: Rezensions-Titel-Konvention umstellen 📝
 
-Mechanik ist gebaut (2026-12): kompakte Angabe als `title:`,
-`<product>` wird abgeleitet (`product_from_title: true` am Volume-/
-Journal-Metadata) bzw. per `# product`-Heading explizit gesetzt;
-gerendert wird nur Abweichung von Titel („Rez. von"-Block). Demo in
-dems jds (Ableitung) + dhr (zwei explizite Werke, gemergter Block).
-Offen: JNDF-Bände beim Redaktionsumstieg das Flag setzen (je Volume) —
-2026-Volumen bleibt im Alten Modell; dann Titel-Konvention ohne
-ISBN/Preis/Seiten pro Artikel umsetzen.
+Mechanik ist gebaut und **default-on** (2026-12): kompakte Angabe als
+`title:`, `<product>` wird für Review-Typen automatisch abgeleitet
+(`product_from_title: false` als Opt-out) bzw. per `# product`-Heading
+explizit gesetzt; gerendert wird nur Abweichung von Titel
+(„Rez. von"-Block). Demo in dem jds (Ableitung) + dhr (zwei explizite
+Werke, gemergter Block). Offen: **2027-Umstieg ist reine Redaktions-
+Konvention** — Titel je Artikel ohne ISBN/Preis/Seiten schreiben.
+Bereits publizierte 2026-Artikel bauen bis auf das neue, ungerenderte
+(`<product>` unverändert weiter (bewusst keine Ausnahme-Schalter).
 
 ### jats.tex-Modularisierung ⏸️
 

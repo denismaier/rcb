@@ -1,12 +1,6 @@
 # Journal metadata (Journal of Demo Studies — DEMO, fiktional)
 # Werte gelten für ALLE Volumes in diesem Journal
 
-# Rezensions-Angabe wird aus dem Titel abgeleitet (<product> aus $title$,
-# Aktiv nur bei article.type book-review/review-essay, Gate in
-# prepare_metadata). Modell-Grenze: Volumes ohne dieses Flag bauen ohne
-# <product>. Siehe article-workflow.md + history 2026-12.
-product_from_title: true
-
 journal:
   title: "Journal of Demo Studies"
   publisher-id: JDS

@@ -276,12 +276,13 @@ file metadata_resolved_path => metadata_sources do |t|
     puts "[prepare_metadata] DOI constructed: #{doi_url}"
   end
 
-  # Rezensions-<product>-Ableitung: das Kaskadenfeld product_from_title ist
-  # die Modell-Grenze (Volumes ohne Flag bauen ohne <product>, siehe history
-  # 2026-12). Aktiv nur bei article.type book-review/review-essay — normale
-  # Artikel in einem Flag-Volume leiten NICHT ab.
+  # Rezensions-<product>-Ableitung: DEFAULT AKTIV für Review-Typen
+  # (Titel-Konvention "title = kompakte Angabe", siehe history 2026-12).
+  # `product_from_title: false` schaltet pro Kaskaden-Ebene ab (Opt-out,
+  # z. B. für einen review-essay mit Headline-Titel ohne Headings —
+  # Konventionsverstoß-Fall); abwesend/true = aktiv.
   review_types = %w[book-review review-essay]
-  if resolved['product_from_title'] == true &&
+  if resolved['product_from_title'] != false &&
      review_types.include?(resolved.dig('article', 'type').to_s)
     resolved['product_from_title_active'] = true
     puts "[prepare_metadata] product derivation active (article.type=#{

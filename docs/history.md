@@ -685,7 +685,15 @@ Negativtest: research-article+`<product>`-Tamper → failed-assert
 (product-only-in-reviews). Unterwegs gefixt: `${it}` mit MetaBlocks
 wrappete `<p>` um die Angabe → RNG-Bruch beim ersten dhr-Durchlauf;
 Angabe jetzt als Inlines (MetaInlines) gesammelt. Konvention
-dokumentiert in `pub/docs/user/article-workflow.md`. Nachschau aus der
+dokumentiert in `pub/docs/user/article-workflow.md`. **Nachsteuerung
+2026-12-04 (User):** Ableitung umgestellt auf **DEFAULT AKTIV** —
+Opt-in-Flag („Volumes ohne Flag bauen ohne `<product>`") hatte den
+Fehler, dass auch nachgereichte 2026-Rezensionen im Alten Modell
+hingeblichen. Jetzt: Review-Typen leiten immer ab; `product_from_title:
+false` als Kaskaden-Opt-out. Keine Ausnahme-Schalter für publizierte
+2026-Artikel (Rebuilds gewinnen das neue, korrekte, ungerenderte
+`<product>`); review-essay ohne Headings gilt als Konventionsverstoß —
+keine Code-Sonderbehandlung dafür. jds-Flag-Zeile entfernt (inherited). Nachschau aus der
 Demo: „2026.; Erika" hässlich — **Interpunktions-Konvention**:
 product-Absätze ohne Schlusse-Punkt tippen, Renderer setzt `; ` +
 Schluss-Punkt am Block-Ende (title behält seinen Punkt als
