@@ -125,6 +125,46 @@ nicht überschreibt.
 
 ---
 
+## Rezensionskonvention — besprochenes Werk (`<product>`)
+
+Für Rezensionen (`article.type: book-review` / `review-essay`) ist die
+bibliografische Angabe des besprochenen Werks ein eigenes JATS-Element
+(`<product>`, maschinenlesbar) und keine Titel-Zusatz-Cruft. Zwei
+Betriebsarten:
+
+**Ableitung (Standardfall, ab Modell 2027):** die kompakte Angabe
+„Autor. *Werk-Titel*. Verlag, Jahr." wird als `title:` eingetragen —
+genau wie heute, nur **ohne ISBN/Preis/Seiten** (die fallen komplett
+weg). Der Bauprozess leitet daraus ein `<product>` ab, das identisch
+zur Angabe ist und **nicht gerendert** wird: das PDF/HTML zeigt die
+kompakte Angabe als Titelzeile, mehr nicht. Aktiviert per Flag
+`product_from_title: true` im Volume-/Journal-`metadata.yaml` (Modell-
+Grenze: Volumes ohne Flag bauen ohne `<product>` — das 2026-Volumen
+bleibt bis zur Konvertierung unverändert). Nur bei
+`book-review`/`review-essay` aktiv.
+
+**Explizite Angabe (Richer-Fall):** ein Level-1-Heading `# product` im
+Manuskript (analog `# abstract`), **ein Absatz je besprochenes Werk**.
+Mehrfachwerke = mehrere Absätze. Wenn die Angabe(n) nicht exakt dem
+`title:` entsprechen, rendert der Bauprozess die abweichenden Angabe(n)
+in **einem** gemergten Block nach Titel/Subtitle — „Rez. von: A; B"
+bzw. „Review of:". Identisch zum Titel → nicht gerendert (keine
+doppelte Anzeige). Review-Essays mit mehreren Werken setzen `title:`
+bewusst als Rezensionsüberschrift.
+
+Regeln im Kurzdurchgang:
+
+- Angabe-Format: „Autor. *Werk-Titel*. Verlag, Jahr." — kein ISBN, kein
+  Preis, keine Seitenzahl (auch nicht im `<product>`).
+- Pflegeregel: `title:` und optionaler `product`-Heading gemeinsam
+  ändern — der Anzeige-Block erscheint, sobald sie abweichen (gewolltes
+  Verhalten für explizite Angabe).
+- Validierung: `<product>` ist nur bei `book-review`/`review-essay`
+  erlaubt (Schematron); strukturierte Felder im `<product>` (person-
+  group, isbn …) erfordern JATS 1.4/Migration — Backlog.
+
+---
+
 ## Schritt 5 — `build_test` zuerst
 
 ```

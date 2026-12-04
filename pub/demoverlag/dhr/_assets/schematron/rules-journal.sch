@@ -30,4 +30,15 @@
     </rule>
   </pattern>
 
+  <!-- <product> (besprochenes Werk) nur bei Review-Artikeltypen
+       — Sicherheits-Absicherung des Ableitungs-Gates, siehe history 2026-12 -->
+  <pattern id="product-only-in-reviews">
+    <rule context="article/front/article-meta/product">
+      <assert test="/article/@article-type = 'book-review' or /article/@article-type = 'review-essay'">
+        product-Element nur bei article-type book-review oder review-essay
+        (gefunden: <value-of select="/article/@article-type" />).
+      </assert>
+    </rule>
+  </pattern>
+
 </schema>

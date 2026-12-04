@@ -404,6 +404,10 @@
 		% Lizenz: der href von <license>, nicht der license-p-Text (Zeile rendert
 		% CC-Logosequenz aus dem href, s. userdata.licenseccline)
 		license=\xmlfilter{#1}{/permissions/license/command(xml:article-meta:license:href)},
+		% Rezensions-Angabe: nur vom article-title abweichende <product>
+		% (Annotation @specific-use in _product-display.xsl); erste = display,
+		% weitere = display-further (Separator "; " als Prefix, s. Setup).
+		product-display={\xmlfilter{#1}{/product[@specific-use='display']/command(xml:article-meta:product:display)}\xmlfilter{#1}{/product[@specific-use='display-further']/command(xml:article-meta:product:display-further)}},
 		title=\xmlfilter{#1}{/title-group/article-title/command(xml:article-meta:title-group:article-title)},
 		subtitle=\xmlfilter{#1}{/title-group/subtitle/command(xml:article-meta:title-group:subtitle)},
 		author={\AuthorList},
@@ -455,6 +459,18 @@ end
 % Lizenz: href des <license> (Attribut mit Namespace-Prefix wie bei xml:lang)
 \startxmlsetups xml:article-meta:license:href
 	\xmlatt{#1}{xlink:href}
+\stopxmlsetups
+
+% Rezensions-Angabe (<product>): nur annotierte Elemente. Erste Angabe =
+% @specific-use="display" (ohne Separator), weitere = "display-further"
+% (mit "; "-Prefix). Nicht annotierte <product> (abgeleitet/identisch;
+% Annotation in _product-display.xsl) werden an keiner Stelle gerendert.
+\startxmlsetups xml:article-meta:product:display
+    \ignorespaces\xmlflush{#1}
+\stopxmlsetups
+
+\startxmlsetups xml:article-meta:product:display-further
+    \ignorespaces\space;\space\xmlflush{#1}
 \stopxmlsetups
 
 %Volume, Issue, Issue-Tite

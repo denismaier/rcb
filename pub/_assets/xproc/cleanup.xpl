@@ -93,6 +93,21 @@
     </p:with-input>
   </p:xslt>
 
+  <!-- Rezensions-Anzeige-Annotierung: <product> in article-meta, dessen
+       Inhalt von <article-title> abweicht, bekommt @specific-use=
+       "display" (Erste) / "display-further" (weitere); identische/
+       abgeleitete Angabe bleibt unmarkiert -> ungerendert. Unabhaengig
+       von den Content-Modulen (nur Textvergleich, xsl:mode
+       on-no-match="shallow-copy", idempotent). Konsum: jats.tex
+       (product-display-Documentvar) + jats2html.xsl
+       (reviewed-work-Block). Siehe _product-display.xsl + history
+       2026-12 (Rezensionsmodell). -->
+  <p:xslt message="Applying _product-display.xsl">
+    <p:with-input port="stylesheet">
+      <p:document href="_product-display.xsl" />
+    </p:with-input>
+  </p:xslt>
+
   <!-- Residuum-Strips als XProc-Primitive (Phase 20a Endzustand):
        cleanup.xsl ist aufgeloest — die letzten drei Regeln werden nativ
        in XProc ausgefuehrt statt als XSLT. Grosse Content-Transforms

@@ -147,6 +147,26 @@
         <xsl:apply-templates select="article-meta/title-group/subtitle/node()"/>
       </p>
     </xsl:if>
+    <!-- Rezensions-Angabe (<product>): nur abweichende (annotierte) Elemente
+         rendert als Block, gemerged in einem Block ("Rez. von: A; B") —
+         Annotation in _product-display.xsl (cleanup.xpl), Konvention siehe
+         history 2026-12. Identische/abgeleitete Angabe bleibt ungerendert. -->
+    <xsl:if test="article-meta/product[@specific-use='display' or @specific-use='display-further']">
+      <p class="reviewed-work">
+        <xsl:if test="/article/@xml:lang='de'">
+          <xsl:text>Rez. von: </xsl:text>
+        </xsl:if>
+        <xsl:if test="/article/@xml:lang='en'">
+          <xsl:text>Review of: </xsl:text>
+        </xsl:if>
+        <xsl:for-each select="article-meta/product[@specific-use='display' or @specific-use='display-further']">
+          <xsl:if test="position() > 1">
+            <xsl:text>; </xsl:text>
+          </xsl:if>
+          <xsl:apply-templates/>
+        </xsl:for-each>
+      </p>
+    </xsl:if>
         <!-- Damit kann man die Auswahl einschränken -->
         <!-- <xsl:for-each select="article-meta/contrib-group[not(string(@content-type))]/contrib">  -->
 	<div class="contributors">

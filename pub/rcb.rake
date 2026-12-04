@@ -276,6 +276,18 @@ file metadata_resolved_path => metadata_sources do |t|
     puts "[prepare_metadata] DOI constructed: #{doi_url}"
   end
 
+  # Rezensions-<product>-Ableitung: das Kaskadenfeld product_from_title ist
+  # die Modell-Grenze (Volumes ohne Flag bauen ohne <product>, siehe history
+  # 2026-12). Aktiv nur bei article.type book-review/review-essay — normale
+  # Artikel in einem Flag-Volume leiten NICHT ab.
+  review_types = %w[book-review review-essay]
+  if resolved['product_from_title'] == true &&
+     review_types.include?(resolved.dig('article', 'type').to_s)
+    resolved['product_from_title_active'] = true
+    puts "[prepare_metadata] product derivation active (article.type=#{
+      resolved.dig('article', 'type')})"
+  end
+
   File.write(t.name, resolved.to_yaml)
   puts "[prepare_metadata] merged #{metadata_sources.size} files -> #{t.name}"
 end
@@ -554,6 +566,7 @@ task :md_final => [:require_article, md_final[:out]]
 lua_filters = %w[
   author-notes-to-meta
   abstract-to-meta
+  product-to-meta
   auto-classify-refs
   auto-classify-app-figures
   html-tables
@@ -616,7 +629,7 @@ xml_clean = {
   desc:    "Clean XML via XProc pipeline (Morgana)",
 }
 
-xproc_modules = %w[_back-moves _sections _figures _tables _blocks _anchor-default]
+xproc_modules = %w[_back-moves _sections _figures _tables _blocks _anchor-default _product-display]
   .map { |m| (BUILD_DIR / "_assets/xproc/#{m}.xsl").to_s }
 
 # Load-Zeit: Asset-Closures für Catalog/RNG-resolvende Tasks. Standalone nach

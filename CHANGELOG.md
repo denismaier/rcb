@@ -44,6 +44,19 @@ stays at 0.2.0).
   patch delivered to JUDAICA). Output for all current CC-BY articles is
   visually identical; verified on production and demo builds with
   byte-identical final XMLs.
+- **Added (pipeline):** Reviewed-work metadata as `<product>` for
+  reviews. The compact statement ("Author. *Title*. Publisher, year.")
+  stays the `title:`; `<product>` is either derived from it (opt-in per
+  volume/journal via `product_from_title: true` in metadata.yaml, gate
+  `article.type ∈ {book-review, review-essay}`) or written explicitly
+  as one paragraph per work under a `# product` heading (analogous to
+  `# abstract`). Rendering is self-gating: only statements that differ
+  from the article title render, merged into a single "Rez. von: …"/
+  "Review of: …" block below the title (jats2html.xsl + jats.tex); the
+  derived/identical statement stays machine-readable only. A Schematron
+  guard restricts `<product>` to review article types; JNDF production
+  volumes stay on the old model until 2027 (no flag → byte-identical
+  builds). See article-workflow.md for the convention.
 
 ## 0.2.0 — 2026-09-10
 

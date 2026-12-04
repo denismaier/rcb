@@ -209,6 +209,18 @@ $endif$
 $if(article.elocation-id)$
 <elocation-id>$article.elocation-id$</elocation-id>
 $endif$
+$-- JNDF: besprochene Werke (Rezensionen). Explizit: <product>-Headings im
+$-- Manuskript (product-to-meta.lua), ein Absatz je Werk. Abgeleitet: aus
+$-- $title$, aktiv via product_from_title (Kaskaden-Flag) + article.type
+$-- (Gate in prepare_metadata). Identische Angabe wird nicht gerendert
+$-- (self-gating, Annotation in _product-display.xsl).
+$if(product)$
+$for(product)$
+<product>${it}</product>
+$endfor$
+$elseif(product_from_title_active)$
+<product>$title$</product>
+$endif$
 $if(history)$
 <history>
 </history>

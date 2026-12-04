@@ -5,11 +5,13 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \setuplabeltext[de]
 	[nr=Nr.,
-	hg.={Hrsg.:}]
+	hg.={Hrsg.:},
+	rezvon={Rez.~von:}]
 
 \setuplabeltext[en]
 	[nr=no.,
 	hg.={Ed.},
+	rezvon={Review of:},
 	]
 
 
@@ -128,6 +130,17 @@
 	    \documentvariable{subtitle}}\par}
 \stopsetups
 
+% Rezensions-Angabe: nur wenn die Angabe vom article-title abweicht
+% (Annotation @specific-use="display"/"-further" in _product-display.xsl,
+% documentvar product-display abweichende Inhalte gemergt). Identische/
+% abgeleitete Angabe -> leerer Documentvar -> kein Block (self-gating).
+\startsetups placeproduct
+	\doifnot{\documentvariable{product-display}} {}
+	  {\blank[small]
+	   {\setupinterlinespace\switchtobodyfont[9pt]
+	    \labeltext{rezvon}\space\documentvariable{product-display}}\par}
+\stopsetups
+
 % Autoren platzieren
 \startsetups placeauthors
   	%\setupnotation[footnote][numberconversion=set 2]
@@ -203,7 +216,7 @@
 	page=no,
 	indentnext=no,
 	style=\tfa\setupinterlinespace,
-	after={\directsetup{placesubtitle}\blank\directsetup{placeauthors}\directsetup{author-comment}\directsetup{abstract}},
+	after={\directsetup{placesubtitle}\directsetup{placeproduct}\blank\directsetup{placeauthors}\directsetup{author-comment}\directsetup{abstract}},
 	%footer=chapterfooter,
 	before={\directsetup{journalinfostitle}},
 	]
@@ -220,7 +233,7 @@
 	style=normal,
 	%footer=chapterfooter,
 	before={\directsetup{journalinfostitle}},
-	after={\directsetup{placesubtitle}},
+	after={\directsetup{placesubtitle}\directsetup{placeproduct}},
 	]
 
 \startsetups placeauthors

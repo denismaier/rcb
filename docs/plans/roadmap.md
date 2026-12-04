@@ -158,15 +158,16 @@ Source-Format-Dispatcher als Registry-Prototyp (Phase 17).
 
 ## Nebeneinträge (keine eigene Phase)
 
-### Rezensionen — besprochenes Werk aus dem Titel raus
+### Produktion 2027: Rezensionsmodell umstellen (`product_from_title`) 📝
 
-Status quo: bibliografische Angabe des besprochenen Werks grob im
-`article-title` verstaut. Sauberer JATS-Weg: `<product>` (mit
-bibliografischen Feldern) oder `<related-object>` in article-meta, plus
-Metadata-Schema plus Renderer-Handling. Betrifft `book-review` und
-`review-essay`. **Größerer Task** (Metadata-Schema + Template-Block + beide
-Renderer). Eingriffsort ist die Renderer (`jats2html.xsl` + `jats.tex`),
-nicht das Pandoc-Template. Siehe Memory `project_template_followups.md`.
+Mechanik ist gebaut (2026-12): kompakte Angabe als `title:`,
+`<product>` wird abgeleitet (`product_from_title: true` am Volume-/
+Journal-Metadata) bzw. per `# product`-Heading explizit gesetzt;
+gerendert wird nur Abweichung von Titel („Rez. von"-Block). Demo in
+dems jds (Ableitung) + dhr (zwei explizite Werke, gemergter Block).
+Offen: JNDF-Bände beim Redaktionsumstieg das Flag setzen (je Volume) —
+2026-Volumen bleibt im Alten Modell; dann Titel-Konvention ohne
+ISBN/Preis/Seiten pro Artikel umsetzen.
 
 ### jats.tex-Modularisierung ⏸️
 

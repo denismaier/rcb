@@ -633,6 +633,60 @@ Pagella+Indent, dhr Heros+Blockabsätze, beide grün.
 
 ## 2026-12 — JUDAICA-Transfer (A1)
 
+### 2026-12-04: Rezensions-`<product>` — Angabe abgeleitet aus dem Titel, self-gating
+**Decision:** Die bibliografische Angabe des besprochenen Werks wird
+maschinenlesbar als `<product>` in article-meta (RNG-Position: nach
+volume/page-Nummern, vor history/permissions) geführt, ohne Doppel-
+Tippung und ohne Render-Redundanz. Single Entry bleibt: die kompakte
+Angabe „Autor. *Werk-Titel*. Verlag, Jahr." (ab 2027 ohne ISBN/Preis/
+Seiten) wird wie bisher als `title:` eingetragen. Zwei Wege zum
+`<product>`: (a) **Ableitung** aus `$title$` im Pandoc-Template, opt-in
+per Kaskaden-Flag `product_from_title: true` (Volume-/Journal-Ebene) und
+Typ-Gate `article.type ∈ {book-review, review-essay}` — das Gate wird in
+`prepare_metadata` zu `product_from_title_active` aufgelöst (pandoc
+kann `article.type` nicht per Wert testen); (b) **explizit** via
+`# product`-Heading im Manuskript (Adaption von abstract-to-meta.lua,
+`product-to-meta.lua`: EIN Heading, ein Absatz je Werk →
+`pandoc.MetaInlines`), das die Ableitung ersetzt.
+**Rationale:** `<product>` ist im JATS-1.2-Publishing-Modell ein Inline-
+Wrapper (`zeroOrMore(text | product-elements)`), Prosaausdruck inkl.
+Kursiv also legal — kein Feld-Schema nötig; Rich-Tagging (person-group/
+isbn/size …) ist Tag-Library-1.4-Empfehlung und bräuchte die 1.2→1.4-
+Migration → Backlog. Rendern folgt dem Prinzip self-gating: Annotation
+im XProc-Cleanup (`_product-display.xsl`, neuer p:xslt-Step nach
+_anchor-default): je `<product>` Textvergleich gegen article-title —
+abweichend → `@specific-use="display"` (Erste) / `"display-further"`
+(weitere; separates Marker-Wert-Paar macht den "Rez.-von"-Prefix
+statisch setzbar ohne Trailing-Stripping im Documentvar) — identisch
+(inkl. Ableitung) bleibt unmarkiert und wird in beiden Renderern
+keinesfalls gerendert. Beide Renderer konsumieren nur das Marker-
+Attribut; im JATS bleiben es getrennte `<product>`-Elemente, der Merge
+zum EINEN Block ("Rez. von: A; B") passiert im Render. Schematron-Gurt
+`product-only-in-reviews` (jndf + jds/dhr) sichert das Typ-Gate ab.
+Kein Stolperfall: abgeleitetes `<product>` wächst mit dem Titel mit;
+der Block erscheint nur bei explizitem Heading (dort ist Divergenz
+gewollt). JNDF-2026 bleibt im alten Modell: kein Flag → kein
+`<product>` → byte-identische Builds; Umstieg 2027 je Volume (roadmap).
+**Changes:** `pub/_assets/pandoc-lua-filters/product-to-meta.lua` (neu),
+`rcb.rake` (filter-Wiring, prepare_metadata-Gate, xproc_modules),
+`pub/_assets/xproc/_product-display.xsl` (neu) + `cleanup.xpl` (Step),
+`article.jats_publishing` (product-Block +
+Ableitungs-Branch), `jats2html.xsl` (reviewed-work-Block),
+`jats.tex` (product-display-Documentvar + 2 Setups),
+`_layout_doc_flow.tex` (Labeltexte rezvon, placeproduct, beide
+after=-Chains), Schematron ×3. Demo: jds journal `product_from_title:
+true` + Titel als Angabe (Ableitungsfall, ungerendert); dhr MD-Override
+mit 2-Werke-Heading (gemergter Block "Rez. von: A; B"). Verifikation:
+jds- und dhr-Builds grün (RNG+Schematron) mit Annotation korrekt
+(display/display-further), HTML `p.reviewed-work` nach Titeln,
+PDF-Block 9pt nach Titel/Subtitle mit Separator und kursiv; jndf-2026-18
+clean_rebuild mit byte-identischem 99-xml-final (md5). Schematron-
+Negativtest: research-article+`<product>`-Tamper → failed-assert
+(product-only-in-reviews). Unterwegs gefixt: `${it}` mit MetaBlocks
+wrappete `<p>` um die Angabe → RNG-Bruch beim ersten dhr-Durchlauf;
+Angabe jetzt als Inlines (MetaInlines) gesammelt. Konvention
+dokumentiert in `pub/docs/user/article-workflow.md`.
+
 ### 2026-12-04: A1 — dynamische CC-Lizenzzeile (Port aus der CISS-Runde)
 **Decision:** Die Hartkode-Zeile „cc by 4.0" im Titelblock
 (`journalinfostitle`) wird durch eine dynamische Lizenzzeile ersetzt:
