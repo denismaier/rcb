@@ -755,7 +755,10 @@ Engine und `.fmt` passen dann nicht zusammen und das Make bricht vor dem
 Dump ab (Symptom: „invalid format input file" trotz generierbarem
 Format). 2026.10.31 bricht zusätzlich beim Tagging
 (`\setuptagging` in `_layout_doc_pdf`) — Analyse bewusst ausgesetzt,
-Decided-Workaround: Downgrade via Pin.
+Decided-Workaround: Downgrade via Pin. Liste-Rückmeldung (selbst 2026-12-15,
+Hans Hagen): „some order issue … writes to the pdf file which is not open yet —
+not going to touch that code now" → kein Fix in Sicht, Re-Check bei nächstem
+Release (Roadmap).
 **Changes:** `pub/rcb.config.rb` (`context_path`, ENV
 `RCB_CONTEXT_PATH`); `pub/rcb.rake` (`context_run_env`, PATH-Prepend an
 den zwei ConTeXt-Open3-Stellen); `pub/rcb.config.local.example.rb`

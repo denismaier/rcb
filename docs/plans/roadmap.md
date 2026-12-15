@@ -212,6 +212,48 @@ bei Bedarf:
 - booktabs-Setup als vorbereitete Alternative zu `table-teststyle`
   vorhanden; für große Tabellen `location={split,here}` statt `{top}`.
 
+### ConTeXt-Recheck: `--environment` × PDF/A-Crash in 2026.10.31 ⏸️
+
+ConTeXt 2026.10.31 crasht bei jedem Lauf, der `\setupbackend[format=pdf/a-*]`
+aus einer per **`--environment=`** geladenen Datei ausführt (`lpdf-lmt.lmt:3171:
+attempt to call a boolean value (upvalue 'flush')` ← `includeprofile`, beim
+XMP-/Profil-Schreiben; mit `intent=` → `:3063 flushnormalobj`). Identisches
+Setup inline oder via `\environment` im Dokument läuft; Tagging unschuldig.
+Hans Hagen (Liste, 2026-12-15): *„some order issue … writes to the pdf file
+which is not open yet — not going to touch that code now"*. Fix daher nicht
+in Sicht → Workflow gepinnt auf 2024.06.14 via `context_cmd`/`context_path`
+(siehe `docs/history.md`, 2026-12-15).
+
+**Re-Check bei nächstem Release (> 2026.10.31)** — MWE (maschinenlokal unter
+`%TEMP%\ctx-mwe\envmwe*.tex`; notfalls anlegen):
+
+```
+# envmwe-env.tex                  # envmwe.tex
+\startenvironment *               \starttext
+\setupbackend[format=pdf/a-1b:2005]  Hello
+\stopenvironment                  \stoptext
+```
+
+```
+context envmwe.tex --environment=envmwe-env.tex      # crasht heute auf 2026.10.31
+```
+
+Bei Fix: Pins in `pub/rcb.config.local.rb` auf den neuen Baum umstellen,
+einmal `context --make` im Zielbaum (texmf-cache ist maschinenlokal),
+Artikel-Build (`rcb-dev xml_to_pdf`) grün, Engine im `.build`-Log verifizieren.
+
+### ConTeXt-Varianten per ENV/Testlauf steuern 💡
+
+Idee ab 2026-12-15: Testläufe auf eine andere Parallel-Installation ohne
+Config-Edit. Vorbereitung: ENV-tolerante Pins in `pub/rcb.config.local.rb`
+(Fallback-Form `CFG['context_cmd']  = ENV['RCB_CONTEXT_CMD']  || 'gepinnt'`
+für beide Keys — heute verdrängen die harten Pins die ENV). Danach genügt
+pro Testlauf `$env:RCB_CONTEXT_CMD/…PATH` oder rakes eingebautes
+`VAR=val`-Passthrough (`rcb-dev xml_to_pdf RCB_CONTEXT_PATH=…`). Optional
+Profil-Tabelle (`CFG['context_versions']` + `CFG['context_profile']`) — bei
+zwei Bäumen YAGNI. Mechanik (`context_run_env`, Child-Spawn-Trap) steht
+seit 2026-12-15.
+
 ### MD-Body-Filter (Byline automatisch raus) 💡
 
 Backlog aus `pub/docs/user/article-workflow.md` Schritt 2: es gibt (noch)
