@@ -14,7 +14,7 @@ CFG['image_quality']    = 85
 # version or a JAR location), copy rcb.config.local.example.rb to
 # rcb.config.local.rb (gitignored) and override there — it loads after
 # these defaults. ENV vars (RCB_PANDOC_CMD, RCB_SAXON_HE_JAR, RCB_JING_JAR,
-# RCB_SCHXSLT2_XSL, RCB_XPROC_CMD, RCB_CONTEXT_CMD, RCB_ZIP_CMD,
+# RCB_SCHXSLT2_XSL, RCB_XPROC_CMD, RCB_CONTEXT_CMD, RCB_CONTEXT_PATH, RCB_ZIP_CMD,
 # RCB_JAVA_CMD, RCB_XSLT_CMD, RCB_IMAGE_TOOL) also win over the bare
 # defaults.
 CFG['jing_jar']         = ENV['RCB_JING_JAR']     || 'jing.jar'
@@ -26,6 +26,11 @@ CFG['pandoc_cmd']       = ENV['RCB_PANDOC_CMD']   || 'pandoc'
 # flags in rcb.rake remain tool-specific.
 CFG['xproc_cmd']        = ENV['RCB_XPROC_CMD']    || 'morgana'
 CFG['context_cmd']      = ENV['RCB_CONTEXT_CMD']  || 'context'
+# Parallel Installationen: ConTeXt-Stubs spawnen Unterprozesse (Make,
+# Dokument-Runner) mit nacktem Engine-Namen - die Engine kommt via PATH.
+# context_path (bin-Verzeichnis der gewuenschten Installation) stellt
+# dieses vor PATH, damit die Spawns zur context_cmd-Version passen.
+CFG['context_path']     = ENV['RCB_CONTEXT_PATH']
 CFG['zip_cmd']          = ENV['RCB_ZIP_CMD']      || 'zip'
 CFG['java_cmd']         = ENV['RCB_JAVA_CMD']     || 'java'
 CFG['xslt_cmd']         = ENV['RCB_XSLT_CMD']     || 'transform'

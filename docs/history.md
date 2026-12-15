@@ -742,6 +742,30 @@ Tabellen-Hebel aus derselben Runde bewusst nicht umgesetzt → Backlog
 jds `.build` per clean_build + rebuild exakt reproduziert). Kein
 XML-/Schema-Änderung.
 
+### 2026-12-15: ConTeXt-Versions-Pinning (`context_cmd` + `context_path`)
+**Decision:** Parallele ConTeXt-Installationen laufen über
+`CFG['context_cmd']` (exe-Pfad) + `CFG['context_path']` (zugehöriges
+bin-Verzeichnis); nach einem Setup-Update ist der Workflow auf
+ConTeXt 2024.06.14 gepinnt, das frische 2026.10.31 bleibt parallel
+installiert.
+**Rationale:** ConTeXt-Stubs spawnen Unterprozesse (Format-Make,
+Dokument-Runner) mit nacktem Engine-Namen — die Engine kommt via PATH.
+Bei Parallel-Installationen löst der Spawn auf die falsche Version auf;
+Engine und `.fmt` passen dann nicht zusammen und das Make bricht vor dem
+Dump ab (Symptom: „invalid format input file" trotz generierbarem
+Format). 2026.10.31 bricht zusätzlich beim Tagging
+(`\setuptagging` in `_layout_doc_pdf`) — Analyse bewusst ausgesetzt,
+Decided-Workaround: Downgrade via Pin.
+**Changes:** `pub/rcb.config.rb` (`context_path`, ENV
+`RCB_CONTEXT_PATH`); `pub/rcb.rake` (`context_run_env`, PATH-Prepend an
+den zwei ConTeXt-Open3-Stellen); `pub/rcb.config.local.example.rb`
+(Beispielzeilen, Pfade auf `texmf-win64`-Layout korrigiert); Pins lokal
+in `rcb.config.local.rb`. Verifikation: `cont-en.fmt` im 2024-Baum via
+`context --make` (2024-bin vor PATH) generiert; Artikel-Build
+`jndf-2026-23-endelman` mit Engine 2.11.03 grün. Offen: One-time
+`context --make` bei Erstinstallation eines parallelen Baums (texmf-cache
+ist maschinenlokal).
+
 ---
 
 ## Abgeschlossene Phasen (Übersicht)

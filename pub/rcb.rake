@@ -1133,6 +1133,16 @@ context_modules = RCB.load_manifest['assets'].keys
   .map    { |k| (BUILD_DIR / RCB::ASSETS_DIR / k).to_s }
   .sort
 
+# ConTeXt-Stubs spawnen Unterprozesse (Format-Make, Dokument-Runner) mit
+# nacktem Engine-Namen - die Engine kommt via PATH. Bei parallelen
+# Installationen muss das zu context_cmd gehoerige bin-Verzeichnis vor
+# PATH stehen, sonst passt die gespawnte Engine nicht zum .fmt-Format
+# (Child-Spawn-Trap, s. history.md 2026-12-15).
+def context_run_env
+  bin = CFG['context_path']
+  bin && bin != '' ? { 'PATH' => "#{bin};#{ENV['PATH']}" } : {}
+end
+
 xml_to_pdf = {
   in:      xml_final[:out],
   out:     (BUILD_DIR / "pdf/#{basename}.pdf").to_s,
@@ -1166,7 +1176,7 @@ file xml_to_pdf[:out] => [xml_to_pdf[:in], xml_to_pdf[:jats], xml_to_pdf[:layout
          "--imagedir=#{File.join('..', CFG['image_web_dir'])}",
          "--result=#{File.basename(t.name)}"]
 
-  stdout, stderr, status = Open3.capture3(*cmd, chdir: pdf_dir)
+  stdout, stderr, status = Open3.capture3(context_run_env, *cmd, chdir: pdf_dir)
   raise "ConTeXt conversion failed: #{stderr}" unless status.success?
 
   puts "[xml_to_pdf] #{File.basename(t.name)}"
@@ -1220,7 +1230,7 @@ file xml_to_pdf_test[:out] => [xml_to_pdf_test[:in], xml_to_pdf[:jats], xml_to_p
          "--imagedir=#{File.join('..', CFG['image_web_dir'])}",
          "--result=#{File.basename(t.name)}"]
 
-  stdout, stderr, status = Open3.capture3(*cmd, chdir: pdf_dir)
+  stdout, stderr, status = Open3.capture3(context_run_env, *cmd, chdir: pdf_dir)
   raise "ConTeXt conversion failed: #{stderr}" unless status.success?
 
   puts "[xml_to_pdf_test] #{File.basename(t.name)}"

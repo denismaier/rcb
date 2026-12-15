@@ -12,7 +12,7 @@
 # your layout differs.
 #
 # ENV vars (RCB_PANDOC_CMD, RCB_SAXON_HE_JAR, RCB_JING_JAR,
-# RCB_SCHXSLT2_XSL, RCB_XPROC_CMD, RCB_CONTEXT_CMD, RCB_ZIP_CMD,
+# RCB_SCHXSLT2_XSL, RCB_XPROC_CMD, RCB_CONTEXT_CMD, RCB_CONTEXT_PATH, RCB_ZIP_CMD,
 # RCB_JAVA_CMD, RCB_XSLT_CMD, RCB_IMAGE_TOOL) are an alternative to this
 # file.
 
@@ -22,6 +22,7 @@
 # CFG['schxslt2_xsl']  = 'C:/tools/schxslt2/transpile.xsl'
 # CFG['xproc_cmd']     = 'C:/tools/morgana/morgana.bat'   # XProc runner (default: morgana)
 # CFG['context_cmd']   = 'C:/tools/context/<version>/tex/texmf-win64/bin/context.exe' # parallele Versionen: der Pfad bestimmt die ConTeXt-Version
+# CFG['context_path']  = 'C:/tools/context/<version>/tex/texmf-win64/bin' # bin vor PATH stellen (bei context_cmd-Pin Pflicht: Child-Spawns resolve via PATH)
 # CFG['zip_cmd']       = 'C:/tools/zip/zip.exe'
 # CFG['java_cmd']      = 'C:/tools/jdk/bin/java.exe'
 # CFG['xslt_cmd']      = 'C:/tools/saxon/transform.bat'   # XSLT runner (default: Saxon transform)
