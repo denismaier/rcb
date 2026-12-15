@@ -21,7 +21,7 @@
 # CFG['jing_jar']      = 'C:/tools/jing/bin/jing.jar'
 # CFG['schxslt2_xsl']  = 'C:/tools/schxslt2/transpile.xsl'
 # CFG['xproc_cmd']     = 'C:/tools/morgana/morgana.bat'   # XProc runner (default: morgana)
-# CFG['context_cmd']   = 'C:/context/tex/texmf-windows/bin/context.exe'
+# CFG['context_cmd']   = 'C:/tools/context/<version>/tex/texmf-win64/bin/context.exe' # parallele Versionen: der Pfad bestimmt die ConTeXt-Version
 # CFG['zip_cmd']       = 'C:/tools/zip/zip.exe'
 # CFG['java_cmd']      = 'C:/tools/jdk/bin/java.exe'
 # CFG['xslt_cmd']      = 'C:/tools/saxon/transform.bat'   # XSLT runner (default: Saxon transform)
