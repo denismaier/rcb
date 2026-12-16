@@ -1,6 +1,6 @@
 # RCB Roadmap — Forward-Only
 
-**Stand:** 2026-08-28
+**Stand:** 2026-12-16
 
 Nur offene/geplante/Backlog-Items. Fertige Phasen, Entscheidungen und
 Bau-Historie stehen in [`docs/history.md`](../history.md). Der Ist-Zustand
@@ -212,36 +212,6 @@ bei Bedarf:
 - booktabs-Setup als vorbereitete Alternative zu `table-teststyle`
   vorhanden; für große Tabellen `location={split,here}` statt `{top}`.
 
-### ConTeXt-Recheck: `--environment` × PDF/A-Crash in 2026.10.31 ⏸️
-
-ConTeXt 2026.10.31 crasht bei jedem Lauf, der `\setupbackend[format=pdf/a-*]`
-aus einer per **`--environment=`** geladenen Datei ausführt (`lpdf-lmt.lmt:3171:
-attempt to call a boolean value (upvalue 'flush')` ← `includeprofile`, beim
-XMP-/Profil-Schreiben; mit `intent=` → `:3063 flushnormalobj`). Identisches
-Setup inline oder via `\environment` im Dokument läuft; Tagging unschuldig.
-Hans Hagen (Liste, 2026-12-15): *„some order issue … writes to the pdf file
-which is not open yet — not going to touch that code now"*. Fix daher nicht
-in Sicht → Workflow gepinnt auf 2024.06.14 via `context_cmd`/`context_path`
-(siehe `docs/history.md`, 2026-12-15).
-
-**Re-Check bei nächstem Release (> 2026.10.31)** — MWE (maschinenlokal unter
-`%TEMP%\ctx-mwe\envmwe*.tex`; notfalls anlegen):
-
-```
-# envmwe-env.tex                  # envmwe.tex
-\startenvironment *               \starttext
-\setupbackend[format=pdf/a-1b:2005]  Hello
-\stopenvironment                  \stoptext
-```
-
-```
-context envmwe.tex --environment=envmwe-env.tex      # crasht heute auf 2026.10.31
-```
-
-Bei Fix: Pins in `pub/rcb.config.local.rb` auf den neuen Baum umstellen,
-einmal `context --make` im Zielbaum (texmf-cache ist maschinenlokal),
-Artikel-Build (`rcb-dev xml_to_pdf`) grün, Engine im `.build`-Log verifizieren.
-
 ### ConTeXt-Varianten per ENV/Testlauf steuern 💡
 
 Idee ab 2026-12-15: Testläufe auf eine andere Parallel-Installation ohne
@@ -252,7 +222,24 @@ pro Testlauf `$env:RCB_CONTEXT_CMD/…PATH` oder rakes eingebautes
 `VAR=val`-Passthrough (`rcb-dev xml_to_pdf RCB_CONTEXT_PATH=…`). Optional
 Profil-Tabelle (`CFG['context_versions']` + `CFG['context_profile']`) — bei
 zwei Bäumen YAGNI. Mechanik (`context_run_env`, Child-Spawn-Trap) steht
-seit 2026-12-15.
+seit 2026-12-15. Nachtrag 2026-12-16: Driver-Umbau entfernt den
+`--environment=`-Crash-Pfad; Pins sitzen auf `current` (2026.10.31) — die
+Pinning-Grundsatz-Frage (default current + pinnen bei Update vs. fixe
+Versionen mit Pin-Mechanismus) ist vertagt und zuerst zu diskutieren.
+
+### Issue-Driver: Volume-/Issue-PDF über dieselbe Driver-Mechanik 💡
+
+Vorbereitet durch die Driver-Architektur (2026-12-16, `docs/history.md`):
+der Artikel-PDF-Lauf läuft über generierte Driver (`.build/pdf/<basename>.tex`,
+`\xmlprocessfile{main}`); ein **Issue-Driver** nutzt denselben Mechanismus
+mit N×`\xmlprocessfile` (pro Artikel-XML) plus Volume-Frontmatter/TOC/
+Colophon als TeX vor/nach den Artikeln — ein ConTeXt-Lauf pro Heft.
+Architektur-Entscheidung (Volume-Pipeline als eigenständige Pipeline +
+Staging der Artikel-XMLs ins Volume-`.build`) steht (2026-04-23). Offene
+Design-Fragen: Per-Artikel-Dokument-IDs (`\xmlprocessfile{<id>}`; jats.tex/
+layout.tex sind id-agnostisch, aber Bookmarks/Seitenzählung/`documentvariable`s
+sind laufglobal — `_layout_doc_flow.tex` journalinfo nutzt
+`\documentvariable{volume/issue}`), Frontmatter-Quelle, Issue-Level-Assets.
 
 ### MD-Body-Filter (Byline automatisch raus) 💡
 

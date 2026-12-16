@@ -143,14 +143,33 @@ nicht abdeckte. **Nicht vereinfachbar ohne Rücknahme in den Broken-Zustand.**
 
 ### ConTeXt (`xml_to_pdf`)
 
+ConTeXt läuft über einen **generierten Driver** (`.build/pdf/<basename>.tex`,
+von den `xml_to_pdf`/`xml_to_pdf_test`-Rules pro Lauf geschrieben, Test-
+Variante `<basename>-test.tex`): der Driver lädt `jats.tex`/`layout.tex`
+per `\environment` als *Dokument-Code*, aktiviert Modi per `\enablemode`
+(`CFG['context_mode']`, ggf. `nonumheadings`), setzt das Bildverzeichnis
+per `\setdocumentargument{imagedir}` und prozessiert das XML per
+`\xmlprocessfile{main}`. Der CLI-Aufruf reduziert sich damit auf
+`context <basename>.tex` — `--environment`/`--mode`/`--imagedir`/`--result`
+entfallen komplett.
+
+**Warum Driver statt `--environment=`:** `\setupbackend[format=pdf/a-*]`
+aus der CLI-`--environment=`-Runtime-Phase crasht auf ConTeXt >=
+2026.10.31 (PDF-Handle in der Phase noch nicht offen; H. Hagen, Liste
+2026-12-15, "some order issue …"). Als Dokument-Code geladen läuft
+derselbe Aufruf normal — und der XML-Main-File-Weg war zugleich der
+einzige Grund für die CLI-Phase (`cont-run.lmt` wrappt XML-Main in
+`starttext`/`xmlprocess`). Details/Verifikation: `docs/history.md`
+(2026-12-16).
+
 ConTeXt-Setup besteht aus zwei Dateien plus Override-Modulen:
 
 - **`jats.tex`** — das XML→TeX-Mapping (`\xmlsetsetup` pro JATS-Element).
   Element-awareness ist hier nötig (z.B. Typografie "S.5" braucht
   Element-Kontext, kein Plain-String) — deshalb ConTeXt statt Pure-String-
   Filter; XSLT/Plain-String bewusst ausgeschlossen.
-- **`layout.tex`** — der Driver: lädt `jats.tex` als `\environment` und
-  reiht ~21 `_layout_*.tex`-Module via `\environment`-Aufrufe.
+- **`layout.tex`** — der Modul-Stack: lädt ~21 `_layout_*.tex`-Module via
+  `\environment`-Aufrufe.
   - `_layout_doc_*` — Seite/Flow/Fonts (z.B. `_layout_doc_fonts.tex`,
     `_layout_doc_flow.tex` mit Title/Subtitle-Placements).
   - `_layout_element_*` — per-Element-Layouts.
@@ -161,9 +180,10 @@ Cascade-Ebene (z.B. `demoverlag/dhr/_assets/context/_layout_doc_fonts.tex`)
 Spezial-Mechanismus — nur das generische Shadowing angewendet auf
 ConTeXt-Umgebungsdateien.
 
-**Image-Pfad:** ConTeXt bekommt das Bildverzeichnis via `--imagedir=<rel>`
-(relativ zum `.build/pdf/`-Subprocess-cwd); die Umgebung resolved Refs via
-`\getdocumentargument{imagedir}`.
+**Image-Pfad:** der Driver setzt `imagedir` per `\setdocumentargument`
+(relativ zum `.build/pdf/`-Subprocess-cwd); die Umgebung resolved Refs
+weiter via `\getdocumentargument{imagedir}` (in `_layout_doc_graphics`
+— Modul unverändert, nur die Quelle des Arguments wechselt CLI→Driver).
 
 **PDF-Nondeterminismus:** ConTeXt-PDFs sind *nicht* byte-deterministisch
 (Timestamp + UUID in XMP/Info). Roh-Byte-Vergleich ist also kein valides

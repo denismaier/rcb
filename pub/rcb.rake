@@ -1143,6 +1143,27 @@ def context_run_env
   bin && bin != '' ? { 'PATH' => "#{bin};#{ENV['PATH']}" } : {}
 end
 
+# Generiert den ConTeXt-Driver: Dokument-Code statt CLI-Wrapper-Optionen
+# (--environment/--mode/--imagedir/--result entfallen; die CLI-env-Phase
+# crasht mit \setupbackend auf ConTeXt >= 2026.10.31). Siehe
+# docs/history.md (2026-12-16).
+def write_context_driver(pdf_dir:, name:, xml_rel:, mode:, imagedir:, assets_rel:)
+  FileUtils.mkdir_p(pdf_dir)
+  File.write(File.join(pdf_dir, name), <<~TEX)
+    % Driver generiert von rcb (xml_to_pdf) - Dokument-Code statt
+    % CLI-Wrapper-Optionen; \\setupbackend laeuft daher aus TeX-Dokument-
+    % Code, nicht aus der --environment=-Runtime-Phase.
+    % Siehe docs/history.md 2026-12-16.
+    #{mode.split(',').map { |m| "\\enablemode[#{m}]" }.join("\n")}
+    \\setdocumentargument{imagedir}{#{imagedir}}
+    \\environment[#{assets_rel}/context/jats.tex]
+    \\environment[#{assets_rel}/context/layout.tex]
+    \\starttext
+    \\xmlprocessfile{main}{#{xml_rel}}{}
+    \\stoptext
+  TEX
+end
+
 xml_to_pdf = {
   in:      xml_final[:out],
   out:     (BUILD_DIR / "pdf/#{basename}.pdf").to_s,
@@ -1160,21 +1181,22 @@ file xml_to_pdf[:out] => [xml_to_pdf[:in], xml_to_pdf[:jats], xml_to_pdf[:layout
   pdf_dir = File.dirname(t.name)
   FileUtils.mkdir_p(pdf_dir)
 
-  # ConTeXt needs relative paths from pdf dir
+  # ConTeXt needs relative paths from pdf dir — XML/Assets ebenso im Driver
   xml_rel = File.join('..', 'xml', File.basename(t.source))
   assets_rel = File.join('..', '_assets')
   # nonumheadings jointly aus CFG (gleiche Quelle wie Morgana-Option im
-  # xml_clean-Step): Mode aktiviert layout.tex \startmode[nonumheadings]
-  # -> \setuphead[…][number=no]. mode ist komma-separiert, Anhaengen safe.
+  # xml_clean-Step): Driver aktiviert per \enablemode -> layout.tex
+  # \startmode[nonumheadings] -> \setuphead[…][number=no]. mode ist
+  # komma-separiert, Anhaengen safe.
   mode = xml_to_pdf[:mode]
   mode = "#{mode},nonumheadings" if CFG['nonumheadings']
 
-  cmd = [xml_to_pdf[:tool],
-         xml_rel,
-         "--environment=#{assets_rel}/context/jats.tex,#{assets_rel}/context/layout.tex",
-         "--mode=#{mode}",
-         "--imagedir=#{File.join('..', CFG['image_web_dir'])}",
-         "--result=#{File.basename(t.name)}"]
+  write_context_driver(pdf_dir: pdf_dir, name: "#{basename}.tex",
+                       xml_rel: xml_rel, mode: mode,
+                       imagedir: File.join('..', CFG['image_web_dir']),
+                       assets_rel: assets_rel)
+
+  cmd = [xml_to_pdf[:tool], "#{basename}.tex"]
 
   stdout, stderr, status = Open3.capture3(context_run_env, *cmd, chdir: pdf_dir)
   raise "ConTeXt conversion failed: #{stderr}" unless status.success?
@@ -1223,12 +1245,12 @@ file xml_to_pdf_test[:out] => [xml_to_pdf_test[:in], xml_to_pdf[:jats], xml_to_p
   mode = xml_to_pdf_test[:mode]
   mode = "#{mode},nonumheadings" if CFG['nonumheadings']
 
-  cmd = [xml_to_pdf_test[:tool],
-         xml_rel,
-         "--environment=#{assets_rel}/context/jats.tex,#{assets_rel}/context/layout.tex",
-         "--mode=#{mode}",
-         "--imagedir=#{File.join('..', CFG['image_web_dir'])}",
-         "--result=#{File.basename(t.name)}"]
+  write_context_driver(pdf_dir: pdf_dir, name: "#{basename}-test.tex",
+                       xml_rel: xml_rel, mode: mode,
+                       imagedir: File.join('..', CFG['image_web_dir']),
+                       assets_rel: assets_rel)
+
+  cmd = [xml_to_pdf_test[:tool], "#{basename}-test.tex"]
 
   stdout, stderr, status = Open3.capture3(context_run_env, *cmd, chdir: pdf_dir)
   raise "ConTeXt conversion failed: #{stderr}" unless status.success?

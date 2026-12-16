@@ -769,6 +769,53 @@ in `rcb.config.local.rb`. Verifikation: `cont-en.fmt` im 2024-Baum via
 `context --make` bei Erstinstallation eines parallelen Baums (texmf-cache
 ist maschinenlokal).
 
+### 2026-12-16: ConTeXt-Driver-Architektur (`xml_to_pdf`/`xml_to_pdf_test`)
+**Decision:** Artikel-PDF-Läufe laufen über einen pro Lauf generierten
+Driver (`.build/pdf/<basename>.tex`, Test-Variante `<basename>-test.tex`)
+statt `--environment=`: `\enablemode` pro Eintrag (CFG `context_mode`,
+ggf. `nonumheadings`), `\setdocumentargument{imagedir}`, dann
+`\environment[jats.tex]`/`\environment[layout.tex]` und
+`\xmlprocessfile{main}{../xml/99-xml-final-…xml}{}`. CLI reduziert auf
+`context <basename>.tex` (`--environment`/`--mode`/`--imagedir`/
+`--result` entfallen; `--result` papiererte bisher nur den
+XML-Zwischenstand-Namen, Driver-Namen liefern die Artefakt-Namen
+`.pdf/.log/.tuc` konstruktionsbedingt). Lokale Pins wechseln auf
+2026.10.31 (`C:/tools/context/current`); Pinning-Grundsatz-Diskussion
+(default current vs. fixe Versionen) vertagt.
+**Rationale:** `\setupbackend[format=pdf/a-*,intent=]` aus der CLI-
+`--environment=`-Runtime-Phase crasht auf ConTeXt >= 2026.10.31
+(lpdf-lmt `upvalue 'flush'` — PDF-Handle in dieser Phase noch nicht
+offen; H. Hagen 2026-12-15: "some order issue … not going to touch that
+code now"), identische Setups als Dokument-Code laufen (MWE-Serie,
+19 Env-Varianten). Der XML-Main-File-Weg war der einzige Grund für die
+CLI-Phase (cont-run.lmt:268-280 wrappt XML-Main in
+`starttext`/`xmlprocess`); Driver = Dokument-Code ⇒ Crash-Pfad
+strukturell weg, Upgrade-Pfad offen, TeX-Main ist der normale
+ConTeXt-Weg. Mechanik-Beweis: `xml:process` →
+`\xmlregistereddocumentsetups{#1}{#1}` (lxml-ini.mkxl:220-221) — die
+`\xmlregistersetup`-Registrierungen werden unabhängig vom
+Verarbeitungsweg geflusht; jats.tex/layout.tex sind id-agnostisch.
+Nebenwirkung: Mechanik-Basis für Issue-/Volume-Driver (Roadmap,
+Phase-Idee 2026-12-16).
+**Changes:** `pub/rcb.rake` (write_context_driver-Helper; cmd in beiden
+ConTeXt-Rules reduziert), `pub/docs/dev/architecture.md` (§ConTeXt),
+`pub/README.md` (xml_to_pdf-Absatz). Keine Unit-Tests (rake-Pipeline
+— wie bisher build-verifiziert).
+**Verification:** Baseline auf 2024.06.14 vs. Driver-Mechanik:
+dhr-2026-001-musterfrau 1 S. / endelman 3 S. (wie Baseline),
+pdftotext whitespace-normalized IDENTISCH zur Baseline (je 6154
+Zeichen, beide PDF-Varianten); 14 backend-Logzeilen wie Baseline.
+Image-Probe (MWE, echte Staged-Assets): `probe.png` resolved via
+`\setdocumentargument{imagedir}`→`\getdocumentargument` (Kontrolllauf
+mit fehlendem imagedir: kein File-Access-Eintrag); PDF/A-Triple aus
+`_layout_doc_pdf` im Probe-Lauf enthalten. Gate B auf 2026.10.31
+(direkt): beide Artikel grün, Seitenzahlen wie Pin. Gate A+ via rake
+(build_publish/build_test, Pin auf `current`): beide Artikel grün,
+Engine-Ver 2026.10.31 im Log, Sizes identisch zu den direkten Läufen.
+Cross-Engine-Delta (dokumentiert, kein Blocker): Komposita-Bindestriche
+extrahieren auf 2024.06.14 als SOFT HYPHEN (U+00AD) vs. auf
+2026.10.31 als '-' — Glyph-/ToUnicode-Delta, visuell identisch.
+
 ---
 
 ## Abgeschlossene Phasen (Übersicht)

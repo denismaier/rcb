@@ -247,9 +247,12 @@ from `.build/pdf/`); the ConTeXt environment uses
 
 `xml_to_pdf` runs ConTeXt with `Open3.capture3(..., chdir: .build/pdf)`
 so the subprocess (and only the subprocess) starts in `.build/pdf/`;
-the Ruby parent's working directory is untouched. ConTeXt's environment
-files are passed as `../_assets/context/jats.tex` and
-`../_assets/context/layout.tex`, resolved relative to that subprocess cwd.
+the Ruby parent's working directory is untouched. Each build writes a
+generated driver (`.build/pdf/<basename>.tex`, test variant
+`<basename>-test.tex`) that loads `jats.tex` + `layout.tex` and the
+mode/imagedir settings as document code — the CLI invocation is just
+`context <basename>.tex`. See `pub/docs/dev/architecture.md` (ConTeXt
+section) and `docs/history.md` (2026-12-16).
 
 ### Build Composites
 
