@@ -123,3 +123,42 @@ rcb-dev --debug list  # show the cascade traversal + load order
 Outputs land in `output/{xml,html,pdf}/`. See
 [`pub/README.md`](../pub/README.md) for per-stage behavior, and
 [`docs/specs/core.md`](specs/core.md) for the gem's extension points.
+
+## 7. ConTeXt engine updates (pinning doctrine)
+
+The pipeline is **pinned to a frozen, versioned tree**, never to
+`current`: `rcb.config.local.rb` derives `context_cmd`/`context_path`
+from a tree name (`tex/texmf-win64` layout) and honours
+`RCB_CONTEXT_TREE` for one-off runs (unknown names fail fast at config
+load). `current` stays a living global install (on PATH) for ad-hoc/MWE
+work and doubles as the test tree during update sessions — an upstream
+release mid-cycle changes nothing for the pipeline, by construction.
+
+**Update ritual** (deliberate, ~2–3×/year; decision story in
+`docs/history.md` 2026-12-17; engine-version-specific caveats in
+`docs/plans/roadmap.md` → *CISS-Restbefunde*):
+
+1. **Baseline**: page counts (`pdfinfo`) + md5 of the output XMLs.
+2. **Update `current`**: `install.bat` (since ≥ 2026.10.31 the bootstrap
+   needs `--socket` after `bin\mtxrun` — see the CISS entry).
+3. **Sweep**: `clean_build` + `build_all` for every article with
+   `RCB_CONTEXT_TREE=current`. The clean is mandatory — without it,
+   mtimes let stages skip and the engine never actually runs.
+4. **Checks**: build exits (a failing article can be an article problem,
+   classify before blaming the engine), page counts vs. baseline,
+   **md5 run-vs-run** (run the sweep twice, compare the two runs against
+   each other — that is the engine-invariance gate; comparing against
+   published copies just flags legitimate source lag), error/warning
+   deltas from the logs. Jobdata (`.tuc`/`.tua`) is cleared by the clean
+   builds per article — no cross-engine staleness.
+5. **Green** ⇒ `robocopy C:\tools\context\current C:\tools\context\<version>\ /MIR`
+   (the version name comes from `context --version` in the updated tree;
+   a robocopy exit 9 pointing at the mojibake 0-byte artifact in `bin\`
+   is known and harmless), re-pin the default tree in
+   `rcb.config.local.rb`, add one line to `docs/history.md`.
+   **Red** ⇒ nothing moves: the pin stays, `current` remains the fresh
+   tree, re-check at the next release.
+
+Versioned trees (~0.6 GB each) accumulate by design; pruning is manual
+and only after a green ceremony. ICC-profile state after an engine
+change: see the CISS-Restbefunde entry in the roadmap.

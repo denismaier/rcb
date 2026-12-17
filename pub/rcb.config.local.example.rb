@@ -21,8 +21,14 @@
 # CFG['jing_jar']      = 'C:/tools/jing/bin/jing.jar'
 # CFG['schxslt2_xsl']  = 'C:/tools/schxslt2/transpile.xsl'
 # CFG['xproc_cmd']     = 'C:/tools/morgana/morgana.bat'   # XProc runner (default: morgana)
-# CFG['context_cmd']   = 'C:/tools/context/<version>/tex/texmf-win64/bin/context.exe' # parallele Versionen: der Pfad bestimmt die ConTeXt-Version
-# CFG['context_path']  = 'C:/tools/context/<version>/tex/texmf-win64/bin' # bin vor PATH stellen (bei context_cmd-Pin Pflicht: Child-Spawns resolve via PATH)
+# ConTeXt: Pipeline-Pins auf gefrorene, versionierte Bäume (Update-Doktrin,
+# s. docs/setup.md #7); nie auf 'current' — der Live-Baum bleibt Ad-hoc-Nutzung
+# und Ritual-Testlauf vorbehalten. RCB_CONTEXT_TREE schaltet pro Lauf um:
+# tree        = ENV['RCB_CONTEXT_TREE'] || '2026.12.16'
+# context_bin = "C:/tools/context/#{tree}/tex/texmf-win64/bin"
+# CFG['context_cmd']   = "#{context_bin}/context.exe" # bin vor PATH stellen: Child-Spawns resolve via PATH
+# CFG['context_path']  = context_bin
+# raise "unknown context tree: #{tree}" unless File.directory?(context_bin)
 # CFG['zip_cmd']       = 'C:/tools/zip/zip.exe'
 # CFG['java_cmd']      = 'C:/tools/jdk/bin/java.exe'
 # CFG['xslt_cmd']      = 'C:/tools/saxon/transform.bat'   # XSLT runner (default: Saxon transform)

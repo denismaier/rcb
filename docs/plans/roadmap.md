@@ -212,20 +212,31 @@ bei Bedarf:
 - booktabs-Setup als vorbereitete Alternative zu `table-teststyle`
   vorhanden; für große Tabellen `location={split,here}` statt `{top}`.
 
-### ConTeXt-Varianten per ENV/Testlauf steuern 💡
+### ConTeXt-Corpus-Sweep-Driver 📝
 
-Idee ab 2026-12-15: Testläufe auf eine andere Parallel-Installation ohne
-Config-Edit. Vorbereitung: ENV-tolerante Pins in `pub/rcb.config.local.rb`
-(Fallback-Form `CFG['context_cmd']  = ENV['RCB_CONTEXT_CMD']  || 'gepinnt'`
-für beide Keys — heute verdrängen die harten Pins die ENV). Danach genügt
-pro Testlauf `$env:RCB_CONTEXT_CMD/…PATH` oder rakes eingebautes
-`VAR=val`-Passthrough (`rcb-dev xml_to_pdf RCB_CONTEXT_PATH=…`). Optional
-Profil-Tabelle (`CFG['context_versions']` + `CFG['context_profile']`) — bei
-zwei Bäumen YAGNI. Mechanik (`context_run_env`, Child-Spawn-Trap) steht
-seit 2026-12-15. Nachtrag 2026-12-16: Driver-Umbau entfernt den
-`--environment=`-Crash-Pfad; Pins sitzen auf `current` (2026.10.31) — die
-Pinning-Grundsatz-Frage (default current + pinnen bei Update vs. fixe
-Versionen mit Pin-Mechanismus) ist vertagt und zuerst zu diskutieren.
+**Priority:** Medium · **Effort:** ~2-4h
+
+`build_all` ist single-article (rake-Prozess ist artikel-scoped by
+design — `require_article`, Manifest per Traversal; Decision
+2026-12-17, history). Der Sweep des Update-Rituals (`docs/setup.md` §7)
+braucht einen **Outer Driver** über die Artikel-Bäume.
+
+**Verhalten v0:** Artikel-Dirs enumerieren (Leaf-Regel: Dir mit
+`rcb.rake`, in dem kein Unter-Dir ebenfalls `rcb.rake` trägt; 18
+`rcb.rake`-Dateien ≠ 9 Artikel — Cascade-Level tragen eigene;
+Exclusion-Liste, „… - Kopie“-Falle), **einmal clean up front** (= die
+mtime-Lücke: ohne clean skippen Stages und die Engine läuft nie), pro
+Artikel `build_all` als Subprozess, continue-on-error, Summary-Tabelle
+inkl. Fail-Klassifizierungs-Spalte (WIP-Artikel wie fehlender `docx`
+= artikelbezogener FAIL, kein Engine-Befund — reich-Fall 2026-12-17).
+
+**Inkremente:** Doppel-Run-md5-Gate (sweep → capture → sweep → compare —
+der eigentliche Engine-Invarianz-Test, history 2026-12-17); md5 auf den
+output-XMLs automatisch einsammeln; Seitenzahlen via pdfinfo (MiKTeX,
+vorhanden). Die Ad-hoc-Zeremonie 2026-12-17 lief handgestrickt über
+einen PowerShell-Loop (9 Artikel) und hat den Ablauf validiert. 
+Platzierung offen: `rcb-dev`-Subcommand oder Skript (`rcb-dev.bat`
+liegt im Repo-Root).
 
 ### CISS-Restbefunde für den nächsten ConTeXt-Versionswechsel 📋
 

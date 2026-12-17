@@ -853,6 +853,74 @@ bleiben vorhanden); XMP `pdfaid:part>1</pdfaid:part>`,
 je 7483 Bytes) — kein Layout-Drift. Demo-Cross-Check:
 dhr-2026-001-musterfrau grün, `Tagged: yes`.
 
+### 2026-12-17: ConTeXt-Update-Doktrin — gefrorene Baum-Pins + Update-Ritual (erste Zeremonie 2026.10.31 → 2026.12.16, grün)
+
+**Decision:** Pipeline pinnt einen **gefrorenen, versionierten
+ConTeXt-Baum**, niemals `current` (`rcb.config.local.rb` leitet
+`context_cmd`/`context_path` aus dem Baumnamen ab — `texmf-win64`-Layout —
+mit `RCB_CONTEXT_TREE`-Env-Override pro Lauf und Fail-fast-Guard bei
+unbekanntem Baum; ENV-Switcher-Idee 2026-12-15 damit realisiert).
+`current` bleibt global installiert (PATH) für Ad-hoc-/MWE-Nutzung und
+dient im Ritual als Test-Baum; wöchentliche Upstream-Updates sind damit
+konstruktiv folgenlos für die Pipeline. Update-Ritual (deliberat,
+2–3×/Jahr; Spielbuch `docs/setup.md` §7): `install.bat` in `current` →
+Corpus-Sweep (`clean_build` + `build_all` je Artikel, 
+`RCB_CONTEXT_TREE=current`) → Checks (Exit-Codes; Seitenzahlen vor/nach
+via pdfinfo; **md5-Gate als Run-vs-Run** (Doppel-Sweep); Log-Delta;
+visuelle Stichprobe bei Befunden) → grün: robocopy `current → <version>/`
+(Baumname existiert erst nach install.bat — rückwirkende Benennung),
+Re-Pin, history-Zeile; rot: nichts bewegt sich. Per-Artikel-Pins/
+Init-Lockfile verworfen: Rebuilds alter Artikel wollen fast nie die
+Original-Engine (Erratum = neuer Inhalt, Template-Refresh = bewusst
+neue Engine, Volume konsumiert XMLs), ein Engine-Pin allein friert nur
+eine Hälfte der Inputs (Assets wandern corpus-geteilt weiter) und
+splittet die Corpus-Einheitlichkeit; Escape-Hatch bleibt der ENV-Override.
+Provenance intervallbasiert (Wechseldaten hier + git-Bautermine);
+per-Build-Stamps gehören zu Phase 7.
+**Rationale:** `install.bat` hebt `current` in place — mit Pin auf
+`current` würde die Engine unsichtbar wechseln, und mtime-getriebene
+Tasks werden nicht allein deshalb neu, sodass Folgen erst beim
+zufällig nächsten Build sichtbar würden (Präzedenz: Tagging-/lpdf-
+Crash-Kette 2026-12-15/16, dann als unsichtbarer Downgrade-Pin auf
+2024.06.14). Der Sweep verlegt die Validierung an den Update-Zeitpunkt —
+der Moment, wo die Engine die **einzige Variable** ist (Sources/Templates
+eingefroren) und alt wie neu nebeneinander liegen; danach gilt die
+Invariante „gesamter Corpus baut grün auf der gepinnten Version“.
+Artikel-Rake bleibt single-article by design (`require_article`-Kontext,
+Manifest per Traversal); der Sweep ist ein **Outer Driver** über die
+Artikel-Bäume (18 `rcb.rake`-Dateien ≠ 9 Artikel — Cascade-Level tragen
+eigene; Artikel = Leaf-Dirs + Exclusion-Liste, „… - Kopie“-Falle).
+**Changes:** `pub/rcb.config.local.rb` (Baum-Ableitung + Guard, 
+Pin-Default 2026.10.31 → 2026.12.16), `pub/rcb.config.local.example.rb`
+(Baum-Pattern statt Pfad-Paar), `docs/setup.md` (§7 Ritual-Spielbuch),
+`docs/plans/roadmap.md` (ENV-Entry erledigt/entfernt, neuer
+Sweep-Driver-Entry). Maschinen-Beräumung: `jndf-2026-23-endelman -
+Kopie` gelöscht (184 Dateien, untracked). Kein gem-/rake-Code verändert.
+**Verification (Zeremonie 1, 2026-12-17, ad hoc per PowerShell-Loop;
+Sweep-Driver folgt als Roadmap-Entry):** Baseline 23 Einträge
+(pdfinfo-Seitenzahlen + output-XML-md5, 9 Artikel). Sweep mit
+`RCB_CONTEXT_TREE=current` (2026.12.16): **8/9 OK** —
+`jndf-2027-1-reich` FAIL, aber artikelbezogen (fehlender
+`source/*.docx`, klassifiziert, kein Engine-Problem); Seitenzahlen
+identisch; kaufmann-Main-PDF erstmals materialisiert (3 S. = Test-PDF).
+md5: 5 reale Artikel vs. Publikationsstand geändert → Doppel-Rebuild
+kalczewiak/oepping: run1 == run2 byte-identisch ⇒ XML-Layer
+deterministisch; die 5 Deltas = Source-Lag (Outputs refresh’d), kein
+Engine-Effekt. Daraus die Gate-Protocol-Verfeinerung: **md5-Vergleich
+immer run-vs-run, nicht gegen publizierte Kopien** (Publikations-Kopien
+dürfen gegen Sources laggen). Adoption: robocopy `current →
+C:/tools/context/2026.12.16/` (649 MB, Dateilisten identisch; robocopy
+exit 9 = unkopierbares Mojibake-0-Byte-Artefakt in `bin\`, neutral);
+Re-Pin + `xml_to_pdf` ohne Env grün — erster Lauf aus dem neuen Baum
+brauchte **kein** one-time `--make` (kopierter Cache funktionierte
+direkt); frisches Main-Log bestätigt Tree-Pfad
+`C:/tools/context/2026.12.16/...`. ICC (CISS-Restbefund 12/17):
+Registry löst auf 2026.12.16 — `default_cmyk`/`default_rgb`/`default_gray`
++ `ISO coated v2 300% (ECI)` aus `colorprofiles.xml` (endelman-Log,
+Produktion); OutputIntent-/PDF-Check + RGB-Zell-MWE bleiben offen nach
+CISS-Rezept. `.tuc`/`.tua`-Räumung (CISS Punkt 4) durch die
+clean-Sweep-Struktur gedeckt.
+
 ---
 
 ## Abgeschlossene Phasen (Übersicht)
