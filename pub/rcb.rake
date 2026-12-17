@@ -1158,6 +1158,7 @@ def write_context_driver(pdf_dir:, name:, xml_rel:, mode:, imagedir:, assets_rel
     \\setdocumentargument{imagedir}{#{imagedir}}
     \\environment[#{assets_rel}/context/jats.tex]
     \\environment[#{assets_rel}/context/layout.tex]
+    \\setuptagging[state=start] % nur im Main-Preamble wirksam (Dokumentzeit wirkungslos); s. docs/history.md 2026-12-17
     \\starttext
     \\xmlprocessfile{main}{#{xml_rel}}{}
     \\stoptext

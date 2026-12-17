@@ -1,6 +1,6 @@
 # RCB Roadmap — Forward-Only
 
-**Stand:** 2026-12-16
+**Stand:** 2026-12-17
 
 Nur offene/geplante/Backlog-Items. Fertige Phasen, Entscheidungen und
 Bau-Historie stehen in [`docs/history.md`](../history.md). Der Ist-Zustand
@@ -226,6 +226,27 @@ seit 2026-12-15. Nachtrag 2026-12-16: Driver-Umbau entfernt den
 `--environment=`-Crash-Pfad; Pins sitzen auf `current` (2026.10.31) — die
 Pinning-Grundsatz-Frage (default current + pinnen bei Update vs. fixe
 Versionen mit Pin-Mechanismus) ist vertagt und zuerst zu diskutieren.
+
+### CISS-Restbefunde für den nächsten ConTeXt-Versionswechsel 📋
+
+Port-Liste 2026-12-17 aus der CISS-Runde (Update 2026.10.31 → 2026.12.16,
+gleiche Template-Familie). Punkt 1 (Tagging/PDF/A-1a) erledigt
+(s. history 2026-12-17); beim JNDF-Versionswechsel fällig:
+**ICC-Registry-Check** (`default_rgb.icc` nicht ungeprüft übernehmen — das
+2026.12.16-Release hat die Stock-ICC-Profile entfernt, Auflösung über
+`colors/icc/context/colorprofiles.xml`; MWE 1b/1a + RGB-Zelle bauen,
+Log-Zeile "loaded from ... colorprofiles.xml" prüfen, notfalls Profil-Liste
+auf cmyk-only). **install.bat:** Bootstrap braucht seit >= 2026.10.31
+`--socket` nach `bin\mtxrun` (merged luasocket-Layer, Engine-Flag), sonst
+stirbt sogar `mtxrun --version`. **Jobdaten:** nach JEDEM in-place-Update
+`*.tuc`/`*.tua` in allen .build-PDF-Verzeichnissen löschen (cross-engine
+Jobdaten → Phantombefunde: CISS sah „invalid nesting" + stille Tree-Drops).
+**Umbruch-Drift:** Seitenzahl-Abweichungen nach Update per
+pdftotext-Wortvergleich verifizieren (U+00AD + '-' strippen, Whitespace
+kollabieren — bleiben nur Silbentrennungs-Varianten = Inhaltserhalt).
+**Ligatur-Normalisierung** (U+FB00–FB04 → ff/fi/fl/ffi/ffl,
+Soft-Hyphen-Warnung) ist Redaktions-Aufgabe an der XML-Quelle, kein
+Pipeline-Task.
 
 ### Issue-Driver: Volume-/Issue-PDF über dieselbe Driver-Mechanik 💡
 

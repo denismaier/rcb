@@ -816,6 +816,43 @@ Cross-Engine-Delta (dokumentiert, kein Blocker): Komposita-Bindestriche
 extrahieren auf 2024.06.14 als SOFT HYPHEN (U+00AD) vs. auf
 2026.10.31 als '-' — Glyph-/ToUnicode-Delta, visuell identisch.
 
+### 2026-12-17: PDF-Tagging zurück auf der Driver-Route (CISS-Port)
+
+**Decision:** `\setuptagging[state=start]` aus `_layout_doc_pdf.tex`
+entfernt; der generierte Driver (rcb.rake `write_context_driver`) schreibt
+die Zeile pro Lauf in den TEX-Main-Preamble, nach den
+`\environment`-Loads für jats/layout. Taggewirksam ist dort die Position
+wie an der ENV-Load-Position des Legacy-Wrappers; in der ENV-Kette unterhalb
+`layout.tex` (Dokumentcode des Drivers) ist `\setuptagging` wirkungslos
+(CISS-MWE-Matrix 2026-12-15, Struktur-Handler attachet dort nie). Parallel
+PDF/A `1b` → `1a` in `_layout_doc_pdf.tex:5`: auf Engines >= 2026.10.31
+forciert das `pdf/a-1b`-Spec-Modul `tagging=false`, tagged-Ausgabe braucht
+dort `1a` — auf dem Pin 2026.10.31 gehören beide Zeilen zusammen (Positions-
+Fix allein reicht nicht, Vor-Build bestätigt `Tagged: no` trotz
+`\setuptagging` in der Kette). Port aus der CISS-Liste (12/17, Punkt 1);
+der 2026-12-15 offene Punkt „2026.10.31 bricht zusätzlich beim Tagging —
+Analyse bewusst ausgesetzt" ist damit auf der Driver-Route geschlossen.
+**Rationale:** bis zum 12/16-Umbau lief Tagging unbemerkt mit (ENV-Route:
+`\setuptagging` an ENV-Load-Position wirksam, 1b auf dem 2024-Pin harmlos);
+der Umbau verlegte die ENV-Dateien in Dokumentcode — dieselbe Zeile wurde
+wirkungslos, alle PDFs seit dem Umbau untagged. `_layout_doc_pdf.tex` bleibt
+ENV-kompatibel (Rückfallpfad; dort gilt weiterhin der ENV-Backend-Crash auf
+2026.10.31, s. 2026-12-16 — nicht angetastet). Zwischen 12/16-Umbau und
+diesem Fix entstandene 1b-PDFs sind untagged; der Asset-Deps-Rebuild
+(context_modules) holt Tagging für alle Artikel automatisch nach.
+**Changes:** `pub/_assets/context/_layout_doc_pdf.tex` (Zeile 5 1b→1a mit
+Pointer-Kommentar, Zeile 16 → Pointer-Kommentar), `pub/rcb.rake`
+(`write_context_driver`: eine Zeile nach den `\environment`-Loads; gilt für
+Haupt- wie Test-Variante). Keine Unit-Tests (rake-Pipeline —
+build-verifiziert, wie 12/16).
+**Verification:** endelman (Pin 2026.10.31, frische Vor/Nach-Rebuilds je per
+Touch auf 99-xml-final + `pdf_to_output`): pdfinfo `Tagged: no → yes`;
+Binary-Marker `StructTreeRoot`/`MarkInfo: no → yes` (`OutputIntent`/`pdfaid`
+bleiben vorhanden); XMP `pdfaid:part>1</pdfaid:part>`,
+`pdfaid:conformance>A`; Pages 3 wie Vor; pdftotext byte-identisch (md5,
+je 7483 Bytes) — kein Layout-Drift. Demo-Cross-Check:
+dhr-2026-001-musterfrau grün, `Tagged: yes`.
+
 ---
 
 ## Abgeschlossene Phasen (Übersicht)
