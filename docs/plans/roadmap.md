@@ -247,19 +247,37 @@ kollabieren — bleiben nur Silbentrennungs-Varianten = Inhaltserhalt).
 Soft-Hyphen-Warnung) ist Redaktions-Aufgabe an der XML-Quelle, kein
 Pipeline-Task.
 
-### Issue-Driver: Volume-/Issue-PDF über dieselbe Driver-Mechanik 💡
+### Issue-Driver: Issue-PDF über Collection-Cascade-Level 📝
 
-Vorbereitet durch die Driver-Architektur (2026-12-16, `docs/history.md`):
-der Artikel-PDF-Lauf läuft über generierte Driver (`.build/pdf/<basename>.tex`,
-`\xmlprocessfile{main}`); ein **Issue-Driver** nutzt denselben Mechanismus
-mit N×`\xmlprocessfile` (pro Artikel-XML) plus Volume-Frontmatter/TOC/
-Colophon als TeX vor/nach den Artikeln — ein ConTeXt-Lauf pro Heft.
-Architektur-Entscheidung (Volume-Pipeline als eigenständige Pipeline +
-Staging der Artikel-XMLs ins Volume-`.build`) steht (2026-04-23). Offene
-Design-Fragen: Per-Artikel-Dokument-IDs (`\xmlprocessfile{<id>}`; jats.tex/
-layout.tex sind id-agnostisch, aber Bookmarks/Seitenzählung/`documentvariable`s
-sind laufglobal — `_layout_doc_flow.tex` journalinfo nutzt
-`\documentvariable{volume/issue}`), Frontmatter-Quelle, Issue-Level-Assets.
+**Decision-Design (2026-12-18, Diskussion; setzt die offenen Fragen der
+ersten Fassung ein):** Das Issue wird als **eigene Cascade-Ebene**
+(Issue-Dir unterhalb Volume) gebaut: Quelle ist ein **Issue-XML/Manifest**
+(Teil-Reihenfolge, per-Teil-IDs für `\xmlprocessfile`, Frontmatter-Daten,
+Hooks-Liste); `rcb.config.rb` dieser Ebene trägt den Collection-Mode;
+require-Guard = Issue-Manifest statt `require_article` — kein
+CLI-Branching, Level-Property.
+
+**Pipeline-Kette:** (1) Teile up-to-date — per Artikel-Subprozess
+`build_publish` (Sweep-Driver-Muster; XML + Web-Images genügen),
+(2) Staging der XMLs + Graphics ins Issue-`.build`, (3) Driver-
+Generierung: N×`\xmlprocessfile{<id>}` in Manifest-Reihenfolge,
+Frontmatter/Colophon vor/nach, **optionale Hook-Files**
+(`\environment`-Style) nur wenn vorhanden (der Generator kennt die
+Existenz), (4) ein ConTeXt-Lauf → Issue-PDF.
+
+**Conventions (2026-12-18 verabredet):**
+- Scope: Issue = nur PDF; Einzelfprodukte (XML/HTML/PDF je Artikel) bleiben.
+- Asset-Apex = Issue-Ebene, Aufwärtswalk unverändert. Realisierung
+  (Tabellendesign & Co.) nie im Artikel-Eigentum — XML-Trigger im
+  Artikel, Mapping im Kegel; Hook-Files komponieren, statt zu shadown.
+- Page numbers: **Stamped during build** — der Issue-Lauf schreibt ein
+  Pages-File auf Issue-/Volume-Ebene; die Artikel-Publish-Stage merget
+  `fpage`/`lpage` (native JATS-Elemente) layerweise (wie `metadata.yaml`).
+  Kein Post-hoc-Write-back in Outputs (Zyklus/Invarianz); der
+  Publish-Ahead-of-Issue-Fluss entsteht gratis.
+- Provenanz (Phase 7): Mechanismus unverändert (Tags/Commits für
+  Getracktes, intervallbasiert für lokale Daten); Stamp-Format um
+  Teil-XML-md5s + Pages-File-Referenz erweitern.
 
 ### MD-Body-Filter (Byline automatisch raus) 💡
 
