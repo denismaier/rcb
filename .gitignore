@@ -1,5 +1,8 @@
 .build/
 output/
+# Sweep driver scratch outputs (<article>/.sweep/<run-name>/, see
+# pub/docs/dev/sweep-driver.md).
+.sweep/
 .claude/settings.local.json
 experiments/xproc-cleanup/out/
 experiments/xproc-cleanup/jats-dtd/

@@ -926,6 +926,49 @@ clean-Sweep-Struktur gedeckt.
 
 ---
 
+### 2026-12-18: Corpus-Sweep-Driver v0 — Outer-Driver-Skript, Outputs aus der Publikations-Ebene
+
+**Decision:** Der Sweep des Update-Rituals läuft als eigenständiges
+Skript im Repo-Root (`sweep.rb` + `sweep_test.rb`), nicht als
+Gem-Feature (Platzierungsfrage aus dem 2026-12-17-Entry damit
+entschieden): das Gem ist artikel-scoped by design und öffentlich, der
+Sweep ist Pipeline-Ritual (Outer Driver über die Artikel-Bäume). Der
+rcb-Aufruf ist Parameter (`--rcb rcb-dev` = Working-Tree-Prüfung,
+Default `rcb` = installiertes Gem); Engine- und Pipeline-Codestand sind
+entkoppelt — `rcb-dev` tauscht nur den Engine-Layer, der Pipeline-Code
+liegt immer im Tree und wird von beiden geladen. **Publikations-Outputs
+werden per Konstruktion nie angefasst:** neuer `RCB_OUTPUT_DIR`-Hook in
+`pub/rcb.config.rb` (gleiches ENV-Fluchtpunkt-Muster wie
+`RCB_CONTEXT_TREE`); der Sweep schreibt nach
+`<article>/.sweep/<run-name>/` (run-scoped, Runs koexistieren → das
+run-vs-run-md5-Gate wird korrekt, ohne Capture-Wettlauf), gitignored.
+**Keine `.build`-Erhaltung:** clean-first bleibt (mtime-Lücke); der
+„Before“-Zustand geht ins Protokoll als Run 1 des Gates, nicht als
+veralteter `.build`-Inhalt — Zeremonie 1 hatte sich den Baseline-Zustand
+noch aus gemischtem Stale-Output besorgt, das ist damit formalisiert.
+Enumeration über Leaf-Regel (Dir mit `rcb.rake`, keine weitere `rcb.rake`
+darunter; 17 rakefiles ≠ 9 Artikel — bop 7 + Demo 2), „… - Kopie“-Subtrees
+werden gepruned (endelman-Falle 2026-12-17; Guard bleibt). Fail-
+Klassifizierung: FAIL ohne Entry-Datei in `source/` (md/docx/odt/tex =
+SOURCE_FORMATS-Menge) → artikelbezogen (WIP-Fall, reich-Prototyp),
+sonst *unclassified* und möglicher Engine-Befund → Sweep-Exit 1.
+Summary mit Provenienz-Header (Run-Name, rcb cmd, Context-Tree).
+
+**Changes:** `sweep.rb`, `sweep_test.rb` (TDD: 7 runs/27 assertions),
+`pub/rcb.config.rb` (Hook), `pub/docs/dev/sweep-driver.md` (Spec),
+`docs/setup.md` §7 (Ritual-Schritte 1/3/4 auf den Driver gesteckt),
+`docs/plans/roadmap.md` (Driver-Entry raus, schlankes
+Increments-Entry rein), `.gitignore` (`.sweep/`).
+
+**Verification:** Enumeration am echten Corpus: `--list` = 9 Artikel.
+Demo-Sweep (`--root pub/demoverlag --name smoke-v0 --rcb rcb-dev`):
+2/2 OK in 45s, GREEN; `output/` belegt unangetastet (neueste mtimes
+2026-12-17, vor dem Sweep), `.sweep/smoke-v0/` je Artikel 7 Dateien
+inkl. Publish- und Test-PDF. Offen (Roadmap): md5-Double-Run-Gate,
+pdfinfo pro Run, Parallel-Fanout.
+
+---
+
 ## Abgeschlossene Phasen (Übersicht)
 
 Kern- und Pipeline-Phasen, die in die obigen Entscheidungen mündeten:

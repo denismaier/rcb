@@ -214,31 +214,17 @@ bei Bedarf:
   Ganze Tabelle mittig: nur für kurze Tabellen `\midaligned{…}` (Box
   verhindert Split), sonst als Float (`\startplacetable[location=top]`).
 
-### ConTeXt-Corpus-Sweep-Driver 📝
+### Sweep-Driver-Inkremente 📝
 
-**Priority:** Medium · **Effort:** ~2-4h
-
-`build_all` ist single-article (rake-Prozess ist artikel-scoped by
-design — `require_article`, Manifest per Traversal; Decision
-2026-12-17, history). Der Sweep des Update-Rituals (`docs/setup.md` §7)
-braucht einen **Outer Driver** über die Artikel-Bäume.
-
-**Verhalten v0:** Artikel-Dirs enumerieren (Leaf-Regel: Dir mit
-`rcb.rake`, in dem kein Unter-Dir ebenfalls `rcb.rake` trägt; 18
-`rcb.rake`-Dateien ≠ 9 Artikel — Cascade-Level tragen eigene;
-Exclusion-Liste, „… - Kopie“-Falle), **einmal clean up front** (= die
-mtime-Lücke: ohne clean skippen Stages und die Engine läuft nie), pro
-Artikel `build_all` als Subprozess, continue-on-error, Summary-Tabelle
-inkl. Fail-Klassifizierungs-Spalte (WIP-Artikel wie fehlender `docx`
-= artikelbezogener FAIL, kein Engine-Befund — reich-Fall 2026-12-17).
-
-**Inkremente:** Doppel-Run-md5-Gate (sweep → capture → sweep → compare —
-der eigentliche Engine-Invarianz-Test, history 2026-12-17); md5 auf den
-output-XMLs automatisch einsammeln; Seitenzahlen via pdfinfo (MiKTeX,
-vorhanden). Die Ad-hoc-Zeremonie 2026-12-17 lief handgestrickt über
-einen PowerShell-Loop (9 Artikel) und hat den Ablauf validiert. 
-Platzierung offen: `rcb-dev`-Subcommand oder Skript (`rcb-dev.bat`
-liegt im Repo-Root).
+v0 des Corpus-Sweep-Drivers ist gebaut (`sweep.rb`, Repo-Root; Decision
+2026-12-18, `docs/history.md`; Spec `pub/docs/dev/sweep-driver.md`) —
+Artikel-Enumeration (Leaf-Regel + Kopie-Trappe), clean + build per
+Artikel, Fail-Klassifizierung, Outputs nach `.sweep/<run-name>/`
+(`RCB_OUTPUT_DIR`-Hook), Publikations-`output/` unangetastet. Offen als
+Inkremente: **md5-Double-Run-Gate** (md5s der Sweep-Output-XMLs pro Run
+einsammeln und run-vs-run vergleichen — der eigentliche
+Engine-Invarianz-Test; Protokoll history 2026-12-17), **Seitenzahlen via
+pdfinfo pro Run**, optionaler **Parallel-Fanout** der Artikel-Subprozesse.
 
 ### CISS-Restbefunde für den nächsten ConTeXt-Versionswechsel 📋
 

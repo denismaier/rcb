@@ -138,19 +138,27 @@ release mid-cycle changes nothing for the pipeline, by construction.
 `docs/history.md` 2026-12-17; engine-version-specific caveats in
 `docs/plans/roadmap.md` → *CISS-Restbefunde*):
 
-1. **Baseline**: page counts (`pdfinfo`) + md5 of the output XMLs.
+1. **Baseline run** (before touching anything): `ruby sweep.rb --name
+   pre-update` (add `--rcb rcb-dev` to validate the working tree instead
+   of the installed gem). The run's pages + md5s are captured from
+   `<article>/.sweep/pre-update/` — publication `output/` is never
+   written. See `pub/docs/dev/sweep-driver.md`.
 2. **Update `current`**: `install.bat` (since ≥ 2026.10.31 the bootstrap
    needs `--socket` after `bin\mtxrun` — see the CISS entry).
-3. **Sweep**: `clean_build` + `build_all` for every article with
-   `RCB_CONTEXT_TREE=current`. The clean is mandatory — without it,
-   mtimes let stages skip and the engine never actually runs.
-4. **Checks**: build exits (a failing article can be an article problem,
-   classify before blaming the engine), page counts vs. baseline,
-   **md5 run-vs-run** (run the sweep twice, compare the two runs against
-   each other — that is the engine-invariance gate; comparing against
-   published copies just flags legitimate source lag), error/warning
-   deltas from the logs. Jobdata (`.tuc`/`.tua`) is cleared by the clean
-   builds per article — no cross-engine staleness.
+3. **Sweep**: `RCB_CONTEXT_TREE=current` in the environment, then
+   `ruby sweep.rb --name post-update`. The driver cleans per article
+   (clean_build + build_all in one process per article; continue-on-error).
+   The clean is mandatory — without it, mtimes let stages skip and the
+   engine never actually runs.
+4. **Checks**: the driver's summary already does the build-exit part
+   (article-related fails are classified, e.g. missing source; GREEN means
+   no unclassified failures). Then compare the two runs against each
+   other: page counts (`pdfinfo` per run's `.sweep/.../pdf`) and
+   **md5 run-vs-run** over `.sweep/pre-update/` vs `.sweep/post-update/`
+   — that is the engine-invariance gate. Never compare against published
+   copies: they may legitimately lag the sources. Error/warning deltas
+   from the per-article logs. Jobdata (`.tuc`/`.tua`) is cleared by the
+   clean builds per article — no cross-engine staleness.
 5. **Green** ⇒ `robocopy C:\tools\context\current C:\tools\context\<version>\ /MIR`
    (the version name comes from `context --version` in the updated tree;
    a robocopy exit 9 pointing at the mojibake 0-byte artifact in `bin\`

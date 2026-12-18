@@ -3,7 +3,11 @@
 
 CFG['publisher_name']   = 'Default Publisher'
 CFG['build_dir']        = '.build'
-CFG['output_dir']       = 'output'
+# output_dir: 'output' = the publishable mirror of the online files. The
+# corpus sweep driver redirects it per article via RCB_OUTPUT_DIR
+# (<article>/.sweep/<run-name>/) so sweeps never touch publication state --
+# same ENV-escape pattern as the tool paths below. See pub/docs/dev/sweep-driver.md.
+CFG['output_dir']       = ENV['RCB_OUTPUT_DIR'] || 'output'
 CFG['assets_dir']       = '_assets'
 CFG['image_web_dir']    = 'images-web'
 CFG['image_tool']       = ENV['RCB_IMAGE_TOOL'] || 'magick'
