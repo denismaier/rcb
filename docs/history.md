@@ -740,7 +740,10 @@ Tabellen-Hebel aus derselben Runde bewusst nicht umgesetzt → Backlog
 „Ⓒ Ⓘ Ⓝ — CC BY-NC 4.0"; fehlender href → Fallback-Zeile; beide
 `99-xml-final`-Dateien vor/nach byte-identisch (md5-gate, Rebuild-Rand:
 jds `.build` per clean_build + rebuild exakt reproduziert). Kein
-XML-/Schema-Änderung.
+XML-/Schema-Änderung. 2026-12-18: Patch-Artefakte
+(`A1-lizenzzeile.patch`, `Judaica-patch-readme.md`) aus dem Repo-Root
+gelöscht — der Fix liegt auf der Quell-Seite (dort entwickelt), der
+Backport ist hier am 04.12. eingearbeitet; keine weiteren Verbraucher.
 
 ### 2026-12-15: ConTeXt-Versions-Pinning (`context_cmd` + `context_path`)
 **Decision:** Parallele ConTeXt-Installationen laufen über

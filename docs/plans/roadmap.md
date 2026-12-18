@@ -198,7 +198,7 @@ mit-normalisiert.
 
 Feinsettings/Boote an `xml:table` bzw. `xml:table:tbody:tr:td`
 (`jats.tex`) — bewusst nicht umgesetzt (JUDAICA-Transfer-Runde 12/2026,
-„nur nach Bedarf"; Basis ist der Patch-README der CISS-Umsetzung). Kandidaten
+„nur nach Bedarf"; Hebel aus der CISS-Umsetzung). Kandidaten
 bei Bedarf:
 
 - Feinsettings: `offset` (Zellpolster), `spaceinbetween`, `distance`,
@@ -211,6 +211,8 @@ bei Bedarf:
   `colgroupalign` (rtl/ltr) ist Original-Mechanismus.
 - booktabs-Setup als vorbereitete Alternative zu `table-teststyle`
   vorhanden; für große Tabellen `location={split,here}` statt `{top}`.
+  Ganze Tabelle mittig: nur für kurze Tabellen `\midaligned{…}` (Box
+  verhindert Split), sonst als Float (`\startplacetable[location=top]`).
 
 ### ConTeXt-Corpus-Sweep-Driver 📝
 
