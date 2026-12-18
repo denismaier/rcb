@@ -182,6 +182,12 @@ h1.article-title {
     color: var(--color-primary);
 }
 
+/* Spiegel von placeproduct (PDF: 9pt bei 11pt-Grundschrift) */
+.reviewed-work {
+    font-size: 82%;
+    color: var(--color-text-muted);
+}
+
 h2.title {
     font-weight: 400;
 }
